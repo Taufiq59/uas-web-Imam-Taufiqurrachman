@@ -133,7 +133,7 @@ include '../includes/header.php';
 include '../includes/sidebar.php';
 ?>
 
-<div style="flex-grow: 1; display: flex; flex-direction: column; height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: #06080c; overflow: hidden;">
+<div class="kasir-page-wrapper">
     <form action="" method="POST" style="margin: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden;">
         <input type="hidden" name="action" value="checkout_offline">
 
@@ -143,20 +143,20 @@ include '../includes/sidebar.php';
             <div style="flex: 1.1; display: flex; flex-direction: column; gap: 15px; overflow: hidden;">
                 
                 <div style="flex-shrink: 0;">
-                    <h1 style="color: #00f2fe; font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0; letter-spacing: 1px; text-shadow: 0 0 15px rgba(0, 242, 254, 0.4);">
+                    <h1 class="kasir-title">
                         TERMINAL KASIR OFFLINE
                     </h1>
                     
                     <div style="display: flex; gap: 12px; margin-top: 12px; width: 100%;">
-                        <div style="flex: 2; display: flex; background: #0b0f19; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 8px 12px; align-items: center;">
-                            <span style="color: #64748b; font-size: 0.8rem; margin-right: 8px; font-family: 'Orbitron', sans-serif;">SEARCH:</span>
-                            <input type="text" id="search-hardware" oninput="liveSearchHardware()" placeholder="Ketik nama komponen PC atau tipe socket..." style="background: transparent; border: none; color: #fff; font-size: 0.8rem; width: 100%; outline: none; font-family: 'Inter', sans-serif;">
+                        <div class="search-box-kasir" style="flex: 2;">
+                            <span class="search-label">SEARCH:</span>
+                            <input type="text" id="search-hardware" oninput="liveSearchHardware()" placeholder="Ketik nama komponen PC atau tipe socket..." class="kasir-input">
                         </div>
-                        <div style="flex: 1; display: flex; background: #0b0f19; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0 8px; align-items: center;">
-                            <select id="filter-kategori" onchange="liveSearchHardware()" style="background: transparent; border: none; color: #94a3b8; font-size: 0.8rem; font-family: 'Inter', sans-serif; cursor: pointer; outline: none; width: 100%; height: 100%;">
-                                <option value="" style="background: #06080c;">-- SEMUA KATEGORI --</option>
+                        <div class="search-box-kasir" style="flex: 1; padding: 0 8px;">
+                            <select id="filter-kategori" onchange="liveSearchHardware()" class="kasir-select">
+                                <option value="">-- SEMUA KATEGORI --</option>
                                 <?php foreach($list_kategori as $kat): ?>
-                                    <option value="<?= htmlspecialchars($kat); ?>" style="background: #06080c;"><?= htmlspecialchars($kat); ?></option>
+                                    <option value="<?= htmlspecialchars($kat); ?>"><?= htmlspecialchars($kat); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -164,84 +164,90 @@ include '../includes/sidebar.php';
                 </div>
 
                 <?php if (!empty($message)): ?>
-                    <div style="padding: 10px 16px; border-radius: 8px; font-size: 0.75rem; font-family: 'Orbitron', sans-serif; font-weight: 700; flex-shrink: 0; <?= $status_msg === 'success' ? 'background: rgba(16, 185, 129, 0.08); border: 1px solid #10b981; color: #10b981;' : 'background: rgba(239, 68, 68, 0.08); border: 1px solid #ef4444; color: #ef4444;'; ?>">
+                    <div class="sys-alert <?= $status_msg === 'success' ? 'alert-success' : 'alert-error'; ?>">
                         <?= htmlspecialchars($message); ?>
                     </div>
                 <?php endif; ?>
 
                 <!-- GRID STOK PRODUK -->
-                <div style="background: rgba(11, 15, 25, 0.4); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.04); padding: 15px; display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; backdrop-filter: blur(10px);">
+                <div class="product-grid-panel">
                     <div style="flex-grow: 1; overflow-y: auto; padding-right: 5px;" class="custom-scrollbar">
                         <div id="hardware-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px;">
                             <?php foreach ($list_produk as $prod): ?>
-                                <div class="product-item-card" data-nama="<?= strtolower($prod['nama_produk'] . ' ' . ($prod['socket_cpu'] ?? '')); ?>" data-kategori="<?= htmlspecialchars($prod['kategori']); ?>" style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s;">
+                                <div class="product-item-card" data-nama="<?= strtolower($prod['nama_produk'] . ' ' . ($prod['socket_cpu'] ?? '')); ?>" data-kategori="<?= htmlspecialchars($prod['kategori']); ?>" style="border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s;">
                                     <div>
-                                        <span style="font-family: 'Orbitron', sans-serif; font-size: 0.55rem; background: rgba(0, 242, 254, 0.08); color: #00f2fe; padding: 2px 6px; border-radius: 4px; font-weight: bold; text-transform: uppercase;">
+                                        <span class="category-badge">
                                             <?= htmlspecialchars($prod['kategori']); ?>
                                         </span>
-                                        <h4 style="color: #fff; font-size: 0.8rem; margin: 8px 0 4px 0; font-weight: 600; line-height: 1.3; height: 34px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                        
+                                        <!-- Judul Produk -->
+                                        <h4 class="product-title" style="font-size: 0.85rem; margin: 10px 0 6px 0; font-weight: 700; line-height: 1.3; height: 36px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
                                             <?= htmlspecialchars($prod['nama_produk']); ?>
                                         </h4>
-                                        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #64748b; margin-bottom: 8px;">
-                                            <span>Stok: <strong style="color: #e2e8f0;"><?= $prod['stok']; ?></strong></span>
-                                            <span><?= htmlspecialchars($prod['socket_cpu'] ?? '-'); ?></span>
+                                        
+                                        <!-- Detail Stok & Socket -->
+                                        <div class="product-info-text" style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 8px;">
+                                            <span>Stok: <strong class="text-cyan-accent"><?= $prod['stok']; ?></strong></span>
+                                            <span style="font-weight: 600;"><?= htmlspecialchars($prod['socket_cpu'] ?? '-'); ?></span>
                                         </div>
                                     </div>
                                     <div>
-                                        <div style="color: #38bdf8; font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 0.85rem; margin-bottom: 8px;">
+                                        <!-- Harga -->
+                                        <div class="product-price">
                                             Rp <?= number_format($prod['harga_jual'], 0, ',', '.'); ?>
                                         </div>
-                                        <!-- FIX: Pemisahan Tag PHP Argumen Harga & Stok Teratasi Di Sini -->
-                                        <button type="button" onclick="tambahKeKeranjang(<?= $prod['id_produk']; ?>, '<?= htmlspecialchars(addslashes($prod['nama_produk'])); ?>', <?= $prod['harga_jual']; ?>, <?= $prod['stok']; ?>)" style="width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: #e2e8f0; font-size: 0.7rem; padding: 6px 0; border-radius: 6px; font-family: 'Orbitron', sans-serif; font-weight: bold; cursor: pointer; transition: all 0.2s;" class="btn-add">
+                                        
+                                        <!-- Tombol Add to Cart -->
+                                        <button type="button" onclick="tambahKeKeranjang(<?= $prod['id_produk']; ?>, '<?= htmlspecialchars(addslashes($prod['nama_produk'])); ?>', <?= $prod['harga_jual']; ?>, <?= $prod['stok']; ?>)" class="btn-add">
                                             ADD TO CART
                                         </button>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
                         </div>
-                        <div id="search-empty-msg" style="display: none; text-align: center; color: #475569; font-family: 'Orbitron', sans-serif; font-size: 0.75rem; padding: 40px 0;">NOT FOUND: Komponen tidak terdeteksi.</div>
+                        <div id="search-empty-msg" class="search-empty-text">NOT FOUND: Komponen tidak terdeteksi.</div>
                     </div>
                 </div>
             </div>
 
             <!-- PANEL KANAN: LIVE BILLING MANIFEST -->
-            <div style="flex: 0.9; display: flex; flex-direction: column; background: rgba(11, 15, 25, 0.6); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 16px; padding: 20px; box-sizing: border-box; overflow: hidden;">
-                <h3 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 0.9rem; margin-top: 0; margin-bottom: 15px; letter-spacing: 0.5px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px;">
+            <div class="billing-card">
+                <h3 class="billing-title">
                     LIVE BILLING MANIFEST
                 </h3>
 
                 <div id="keranjang-container" style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; padding-right: 5px;" class="custom-scrollbar">
-                    <div id="cart-empty-msg" style="text-align: center; color: #475569; font-family: 'Orbitron', sans-serif; font-size: 0.7rem; margin-top: 50px;">
+                    <div id="cart-empty-msg" class="cart-empty-text">
                         NO ITEMS SELECTED
                     </div>
                 </div>
 
-                <div style="background: #06080c; border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.01); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.03);">
-                        <label style="font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #64748b; font-weight: bold;">INPUT DISKON (Rp)</label>
-                        <input type="number" id="diskon_global" name="diskon_global" value="0" min="0" oninput="hitungTotalFinansial()" style="width: 110px; background: #0b0f19; border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; color: #f43f5e; font-size: 0.75rem; padding: 3px 6px; font-family: 'Orbitron', sans-serif; font-weight: bold; text-align: right; outline: none;">
+                <div class="summary-box">
+                    <div class="summary-row-input">
+                        <label class="summary-label">INPUT DISKON (Rp)</label>
+                        <input type="number" id="diskon_global" name="diskon_global" value="0" min="0" oninput="hitungTotalFinansial()" class="diskon-input">
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #64748b;">
+                    <div class="summary-row">
                         <span>Subtotal Kotor</span>
-                        <span id="label-subtotal" style="color: #fff; font-family: 'Orbitron', sans-serif;">Rp 0</span>
+                        <span id="label-subtotal" class="summary-val-main">Rp 0</span>
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #64748b;">
+                    <div class="summary-row">
                         <span>Pajak PPn (11%)</span>
-                        <span id="label-pajak" style="color: #eab308; font-family: 'Orbitron', sans-serif; font-weight: bold;">Rp 0</span>
+                        <span id="label-pajak" class="summary-val-tax">Rp 0</span>
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 8px; margin-top: 2px;">
-                        <span style="font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: #94a3b8; font-weight: bold;">TOTAL TAGIHAN</span>
-                        <span id="grand-total-label" style="font-family: 'Orbitron', sans-serif; font-size: 1.15rem; color: #00f2fe; font-weight: 900; text-shadow: 0 0 10px rgba(0,242,254,0.3);">
+                    <div class="summary-total-row">
+                        <span class="total-label-text">TOTAL TAGIHAN</span>
+                        <span id="grand-total-label" class="grand-total-text">
                             Rp 0
                         </span>
                     </div>
                 </div>
 
-                <button type="submit" style="width: 100%; background: linear-gradient(135deg, #0072ff, #00f2fe); border: none; color: #000; font-family: 'Orbitron', sans-serif; font-weight: 900; padding: 11px 0; border-radius: 8px; font-size: 0.85rem; margin-top: 12px; cursor: pointer; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2); transition: all 0.2s;" id="btn-checkout" disabled>
-                    EXECUTE CHECKOUT
+                <button type="submit" id="btn-checkout" class="btn-checkout-primary" disabled>
+                 CHECKOUT
                 </button>
             </div>
 
@@ -250,6 +256,454 @@ include '../includes/sidebar.php';
 
     <?php include '../includes/footer.php'; ?>
 </div>
+
+<style>
+    /* STYLING UTAMA */
+    .kasir-page-wrapper {
+        flex-grow: 1; 
+        display: flex; 
+        flex-direction: column; 
+        height: calc(100vh - 70px); 
+        justify-content: space-between; 
+        box-sizing: border-box; 
+        background: var(--bg-body, #06080c); 
+        overflow: hidden;
+        transition: background-color 0.3s ease;
+    }
+
+    /* HEADER & TITLE */
+    .kasir-title {
+        color: #00f2fe; 
+        font-family: 'Orbitron', sans-serif; 
+        font-size: 1.4rem; 
+        font-weight: 900; 
+        margin: 0; 
+        letter-spacing: 1px; 
+        text-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+    }
+    body.light-mode .kasir-title {
+        color: #0284c7 !important;
+        text-shadow: none !important;
+    }
+
+    /* INPUT SEARCH & SELECT KATEGORI */
+    .search-box-kasir {
+        display: flex; 
+        background: #0b0f19; 
+        border: 1px solid rgba(255,255,255,0.08); 
+        border-radius: 8px; 
+        padding: 8px 12px; 
+        align-items: center;
+    }
+    body.light-mode .search-box-kasir {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    .search-label {
+        color: #64748b; 
+        font-size: 0.8rem; 
+        margin-right: 8px; 
+        font-family: 'Orbitron', sans-serif;
+    }
+    body.light-mode .search-label { color: #475569 !important; }
+
+    .kasir-input {
+        background: transparent; 
+        border: none; 
+        color: #fff; 
+        font-size: 0.8rem; 
+        width: 100%; 
+        outline: none; 
+        font-family: 'Inter', sans-serif;
+    }
+    body.light-mode .kasir-input { color: #0f172a !important; }
+
+    .kasir-select {
+        background: transparent; 
+        border: none; 
+        color: #94a3b8; 
+        font-size: 0.8rem; 
+        font-family: 'Inter', sans-serif; 
+        cursor: pointer; 
+        outline: none; 
+        width: 100%; 
+        height: 100%;
+    }
+    body.light-mode .kasir-select { color: #0f172a !important; }
+    .kasir-select option { background: #06080c; color: #fff; }
+    body.light-mode .kasir-select option { background: #ffffff !important; color: #0f172a !important; }
+
+    /* SYSTEM ALERTS */
+    .sys-alert {
+        padding: 10px 16px; 
+        border-radius: 8px; 
+        font-size: 0.75rem; 
+        font-family: 'Orbitron', sans-serif; 
+        font-weight: 700; 
+        flex-shrink: 0;
+    }
+    .alert-success { background: rgba(16, 185, 129, 0.08); border: 1px solid #10b981; color: #10b981; }
+    .alert-error { background: rgba(239, 68, 68, 0.08); border: 1px solid #ef4444; color: #ef4444; }
+
+    body.light-mode .alert-success { background: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; }
+    body.light-mode .alert-error { background: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+
+    /* GRID CONTAINER PRODUK */
+    .product-grid-panel {
+        background: rgba(11, 15, 25, 0.4); 
+        border-radius: 16px; 
+        border: 1px solid rgba(255, 255, 255, 0.04); 
+        padding: 15px; 
+        display: flex; 
+        flex-direction: column; 
+        flex-grow: 1; 
+        overflow: hidden; 
+        backdrop-filter: blur(10px);
+    }
+    body.light-mode .product-grid-panel {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    /* KARTU ITEM PRODUK */
+    .product-item-card {
+        background-color: #0d1322 !important;
+        border: 1px solid rgba(0, 242, 254, 0.15) !important;
+    }
+    .product-item-card:hover { 
+        border-color: #00f2fe !important; 
+        background-color: #131b2e !important; 
+        box-shadow: 0 0 12px rgba(0,242,254,0.15); 
+    }
+    .product-item-card h4.product-title { color: #ffffff !important; }
+    .product-item-card .product-info-text { color: #94a3b8 !important; }
+
+    body.light-mode .product-item-card {
+        background-color: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    body.light-mode .product-item-card:hover {
+        border-color: #0284c7 !important;
+        background-color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);
+    }
+    body.light-mode .product-item-card h4.product-title { color: #0f172a !important; }
+    body.light-mode .product-item-card .product-info-text { color: #475569 !important; }
+
+    .category-badge {
+        font-family: 'Orbitron', sans-serif; 
+        font-size: 0.55rem; 
+        background: rgba(0, 242, 254, 0.12); 
+        color: #00f2fe; 
+        padding: 3px 8px; 
+        border-radius: 4px; 
+        font-weight: bold; 
+        text-transform: uppercase; 
+        border: 1px solid rgba(0, 242, 254, 0.2);
+    }
+    body.light-mode .category-badge {
+        background: #e0f2fe !important;
+        color: #0284c7 !important;
+        border-color: #bae6fd !important;
+    }
+
+    .text-cyan-accent { color: #38bdf8; }
+    body.light-mode .text-cyan-accent { color: #0284c7 !important; }
+
+    .product-price {
+        color: #00f2fe; 
+        font-family: 'Orbitron', sans-serif; 
+        font-weight: bold; 
+        font-size: 0.9rem; 
+        margin-bottom: 8px; 
+        text-shadow: 0 0 8px rgba(0,242,254,0.3);
+    }
+    body.light-mode .product-price {
+        color: #0284c7 !important;
+        text-shadow: none !important;
+    }
+
+    .btn-add {
+        width: 100%; 
+        background: rgba(0, 242, 254, 0.1); 
+        border: 1px solid #00f2fe; 
+        color: #00f2fe; 
+        font-size: 0.7rem; 
+        padding: 7px 0; 
+        border-radius: 6px; 
+        font-family: 'Orbitron', sans-serif; 
+        font-weight: bold; 
+        cursor: pointer; 
+        transition: all 0.2s;
+    }
+    .btn-add:hover { background: #00f2fe !important; color: #000 !important; border-color: #00f2fe !important; box-shadow: 0 0 10px rgba(0,242,254,0.4); }
+    
+    body.light-mode .btn-add {
+        background: #e0f2fe !important;
+        border-color: #0284c7 !important;
+        color: #0284c7 !important;
+    }
+    body.light-mode .btn-add:hover {
+        background: #0284c7 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3) !important;
+    }
+
+    .search-empty-text {
+        display: none; 
+        text-align: center; 
+        color: #475569; 
+        font-family: 'Orbitron', sans-serif; 
+        font-size: 0.75rem; 
+        padding: 40px 0;
+    }
+    body.light-mode .search-empty-text { color: #94a3b8 !important; }
+
+    /* PANEL KANAN (BILLING MANIFEST) */
+    .billing-card {
+        flex: 0.9; 
+        display: flex; 
+        flex-direction: column; 
+        background: rgba(11, 15, 25, 0.6); 
+        border: 1px solid rgba(255, 255, 255, 0.04); 
+        border-radius: 16px; 
+        padding: 20px; 
+        box-sizing: border-box; 
+        overflow: hidden;
+    }
+    body.light-mode .billing-card {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    .billing-title {
+        font-family: 'Orbitron', sans-serif; 
+        color: #fff; 
+        font-size: 0.9rem; 
+        margin-top: 0; 
+        margin-bottom: 15px; 
+        letter-spacing: 0.5px; 
+        border-bottom: 1px solid rgba(255,255,255,0.05); 
+        padding-bottom: 8px;
+    }
+    body.light-mode .billing-title {
+        color: #0f172a !important;
+        border-bottom-color: #e2e8f0 !important;
+    }
+
+    .cart-empty-text {
+        text-align: center; 
+        color: #475569; 
+        font-family: 'Orbitron', sans-serif; 
+        font-size: 0.7rem; 
+        margin-top: 50px;
+    }
+    body.light-mode .cart-empty-text { color: #94a3b8 !important; }
+
+    /* SUMMARY RINGKASAN TAGIHAN */
+    .summary-box {
+        background: #06080c; 
+        border: 1px solid rgba(255,255,255,0.04); 
+        border-radius: 10px; 
+        padding: 12px; 
+        display: flex; 
+        flex-direction: column; 
+        gap: 8px; 
+        flex-shrink: 0;
+    }
+    body.light-mode .summary-box {
+        background: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    .summary-row-input {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        background: rgba(255,255,255,0.01); 
+        padding: 4px 8px; 
+        border-radius: 6px; 
+        border: 1px solid rgba(255,255,255,0.03);
+    }
+    body.light-mode .summary-row-input {
+        background: #ffffff !important;
+        border-color: #e2e8f0 !important;
+    }
+
+    .summary-label {
+        font-family: 'Orbitron', sans-serif; 
+        font-size: 0.65rem; 
+        color: #64748b; 
+        font-weight: bold;
+    }
+    body.light-mode .summary-label { color: #475569 !important; }
+
+    .diskon-input {
+        width: 110px; 
+        background: #0b0f19; 
+        border: 1px solid rgba(255,255,255,0.08); 
+        border-radius: 4px; 
+        color: #f43f5e; 
+        font-size: 0.75rem; 
+        padding: 3px 6px; 
+        font-family: 'Orbitron', sans-serif; 
+        font-weight: bold; 
+        text-align: right; 
+        outline: none;
+    }
+    body.light-mode .diskon-input {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        color: #e11d48 !important;
+    }
+
+    .summary-row {
+        display: flex; 
+        justify-content: space-between; 
+        font-size: 0.7rem; 
+        color: #64748b;
+    }
+    body.light-mode .summary-row { color: #475569 !important; }
+
+    .summary-val-main { color: #fff; font-family: 'Orbitron', sans-serif; }
+    body.light-mode .summary-val-main { color: #0f172a !important; }
+
+    .summary-val-tax { color: #eab308; font-family: 'Orbitron', sans-serif; font-weight: bold; }
+    body.light-mode .summary-val-tax { color: #ca8a04 !important; }
+
+    .summary-total-row {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        border-top: 1px dashed rgba(255,255,255,0.08); 
+        padding-top: 8px; 
+        margin-top: 2px;
+    }
+    body.light-mode .summary-total-row { border-top-color: #cbd5e1 !important; }
+
+    .total-label-text {
+        font-family: 'Orbitron', sans-serif; 
+        font-size: 0.75rem; 
+        color: #94a3b8; 
+        font-weight: bold;
+    }
+    body.light-mode .total-label-text { color: #475569 !important; }
+
+    .grand-total-text {
+        font-family: 'Orbitron', sans-serif; 
+        font-size: 1.15rem; 
+        color: #00f2fe; 
+        font-weight: 900; 
+        text-shadow: 0 0 10px rgba(0,242,254,0.3);
+    }
+    body.light-mode .grand-total-text {
+        color: #0284c7 !important;
+        text-shadow: none !important;
+    }
+
+    .btn-checkout-primary {
+        width: 100%; 
+        background: linear-gradient(135deg, #0072ff, #00f2fe); 
+        border: none; 
+        color: #000; 
+        font-family: 'Orbitron', sans-serif; 
+        font-weight: 900; 
+        padding: 11px 0; 
+        border-radius: 8px; 
+        font-size: 0.85rem; 
+        margin-top: 12px; 
+        cursor: pointer; 
+        letter-spacing: 0.5px; 
+        box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2); 
+        transition: all 0.2s;
+    }
+    .btn-checkout-primary:hover:not([disabled]) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 242, 254, 0.4); }
+    
+    body.light-mode .btn-checkout-primary {
+        background: linear-gradient(135deg, #0284c7, #38bdf8) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 15px rgba(2, 132, 199, 0.25) !important;
+    }
+    body.light-mode .btn-checkout-primary:hover:not([disabled]) {
+        box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4) !important;
+    }
+
+    /* ITEM KERANJANG CARD (GENERATED VIA JS) */
+    .cart-item-card {
+        background: rgba(255,255,255,0.02); 
+        border: 1px solid rgba(0, 242, 254, 0.1); 
+        border-radius: 8px; 
+        padding: 10px; 
+        display: flex; 
+        flex-direction: column; 
+        gap: 6px;
+    }
+    body.light-mode .cart-item-card {
+        background: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    .cart-item-title {
+        color: #fff; 
+        font-size: 0.75rem; 
+        font-weight: 600; 
+        font-family: 'Inter', sans-serif; 
+        width: 80%; 
+        overflow: hidden; 
+        text-overflow: ellipsis; 
+        white-space: nowrap;
+    }
+    body.light-mode .cart-item-title { color: #0f172a !important; }
+
+    .cart-input-field {
+        background: #06080c; 
+        border: 1px solid rgba(255,255,255,0.1); 
+        border-radius: 4px; 
+        color: #fff; 
+        font-size: 0.7rem; 
+        padding: 2px; 
+        font-family: 'Orbitron', sans-serif; 
+        text-align: center; 
+        outline: none;
+    }
+    body.light-mode .cart-input-field {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+    }
+
+    .cart-price-input {
+        background: #06080c; 
+        border: 1px solid rgba(0, 242, 254, 0.2); 
+        border-radius: 4px; 
+        color: #00f2fe; 
+        font-size: 0.7rem; 
+        padding: 2px 4px; 
+        font-family: 'Orbitron', sans-serif; 
+        outline: none;
+    }
+    body.light-mode .cart-price-input {
+        background: #ffffff !important;
+        border-color: #0284c7 !important;
+        color: #0284c7 !important;
+    }
+
+    /* CUSTOM SCROLLBAR */
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.01); }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.2); border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(0, 242, 254, 0.5); }
+
+    body.light-mode .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.02); }
+    body.light-mode .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(2, 132, 199, 0.2); }
+    body.light-mode .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(2, 132, 199, 0.4); }
+
+    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+</style>
 
 <!-- ==========================================
 // 3. ENGINE JAVASCRIPT KASIR
@@ -381,7 +835,7 @@ function buildStrukturKeranjangHTML() {
     const container = document.getElementById('keranjang-container');
     
     if (Object.keys(keranjang).length === 0) {
-        container.innerHTML = `<div id="cart-empty-msg" style="text-align: center; color: #475569; font-family: 'Orbitron', sans-serif; font-size: 0.7rem; margin-top: 50px;">NO_ITEMS_SELECTED</div>`;
+        container.innerHTML = `<div id="cart-empty-msg" class="cart-empty-text">NO_ITEMS_SELECTED</div>`;
         document.getElementById('btn-checkout').disabled = true;
         document.getElementById('btn-checkout').style.opacity = '0.5';
         hitungTotalFinansial();
@@ -394,9 +848,9 @@ function buildStrukturKeranjangHTML() {
         let subtotalItem = item.hargaDeal * item.jumlah;
 
         html += `
-        <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.04); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px;">
+        <div class="cart-item-card">
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                <span style="color: #fff; font-size: 0.75rem; font-weight: 600; font-family: 'Inter', sans-serif; width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.nama}</span>
+                <span class="cart-item-title">${item.nama}</span>
                 <button type="button" onclick="hapusDariKeranjang(${id})" style="background: transparent; border: none; color: #ef4444; font-size: 0.7rem; cursor: pointer; font-family: 'Orbitron', sans-serif; font-weight: bold;">[BATAL]</button>
             </div>
             
@@ -404,17 +858,17 @@ function buildStrukturKeranjangHTML() {
                 <div style="display: flex; gap: 8px;">
                     <div style="display: flex; align-items: center; gap: 3px;">
                         <input type="hidden" id="produk-hidden-${id}" name="produk[${id}]" value="${item.jumlah}">
-                        <span style="font-size: 0.6rem; color: #64748b; font-family: 'Orbitron', sans-serif;">QTY:</span>
-                        <input type="number" id="qty-input-${id}" value="${item.jumlah}" min="1" max="${item.stokMax}" onchange="ubahJumlah(${id}, this.value)" style="width: 42px; background: #06080c; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.7rem; padding: 2px; font-family: 'Orbitron', sans-serif; text-align: center; outline: none;">
+                        <span class="summary-label">QTY:</span>
+                        <input type="number" id="qty-input-${id}" value="${item.jumlah}" min="1" max="${item.stokMax}" onchange="ubahJumlah(${id}, this.value)" class="cart-input-field" style="width: 42px;">
                     </div>
                     
                     <div style="display: flex; align-items: center; gap: 4px;">
-                        <span style="font-size: 0.6rem; color: #64748b; font-family: 'Orbitron', sans-serif;">PRICE_EDIT:</span>
-                        <input type="number" name="harga_custom[${id}]" value="${item.hargaDeal}" oninput="ubahHargaCustom(${id}, this.value)" style="width: 90px; background: #06080c; border: 1px solid rgba(0, 242, 254, 0.2); border-radius: 4px; color: #00f2fe; font-size: 0.7rem; padding: 2px 4px; font-family: 'Orbitron', sans-serif; outline: none;">
+                        <span class="summary-label">PRICE_EDIT:</span>
+                        <input type="number" name="harga_custom[${id}]" value="${item.hargaDeal}" oninput="ubahHargaCustom(${id}, this.value)" class="cart-price-input" style="width: 90px;">
                     </div>
                 </div>
                 
-                <span id="subtotal-label-${id}" style="font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: #38bdf8; font-weight: bold;">Rp ${formatRupiah(subtotalItem)}</span>
+                <span id="subtotal-label-${id}" class="text-cyan-accent" style="font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: bold;">Rp ${formatRupiah(subtotalItem)}</span>
             </div>
         </div>
         `;
@@ -429,19 +883,7 @@ function buildStrukturKeranjangHTML() {
     hitungTotalFinansial();
 }
 
-fn = formatRupiah;
 function formatRupiah(angka) {
     return angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 </script>
-
-<style>
-    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.01); }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.1); border-radius: 10px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(0, 242, 254, 0.3); }
-    .product-item-card:hover { border-color: rgba(0, 242, 254, 0.2) !important; background: rgba(255,255,255,0.03) !important; }
-    .btn-add:hover { background: #00f2fe !important; color: #000 !important; border-color: #00f2fe !important; box-shadow: 0 0 10px rgba(0,242,254,0.3); }
-    #btn-checkout:hover:not([disabled]) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 242, 254, 0.4); }
-    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-</style>

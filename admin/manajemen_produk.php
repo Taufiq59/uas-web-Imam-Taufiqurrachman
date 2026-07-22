@@ -185,37 +185,34 @@ include '../includes/header.php';
 include '../includes/sidebar.php';
 ?>
 
-<div style="flex-grow: 1; display: flex; flex-direction: column; height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: #06080c; overflow: hidden;">
-    <div style="padding: 20px 30px 10px 30px; flex-grow: 1; display: flex; flex-direction: column; gap: 15px; overflow: hidden;">
+<!-- KONTAINER UTAMA DENGAN VARIABEL CSS UNTUK SUPPORT DARK & LIGHT MODE -->
+<div class="page-container">
+    <div class="page-content">
         
-        <!-- BARIS UTAMA: JUDUL (CYAN) & TOMBOL TAMBAH -->
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+        <!-- BARIS UTAMA: JUDUL & TOMBOL TAMBAH -->
+        <div class="header-action-row">
             <div>
-                <h1 style="color: #00f2fe; font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0; letter-spacing: 1px; text-shadow: 0 0 15px rgba(0, 242, 254, 0.4);">
-                    MANAJEMEN DATABASE PRODUK
-                </h1>
-                <p style="color: #64748b; font-size: 0.75rem; margin-top: 4px; font-family: 'Inter', sans-serif; margin-bottom: 0;">
-                    Terminal sinkronisasi database untuk komponen PC Mainframe.
-                </p>
+                <h1 class="page-title">MANAJEMEN DATABASE PRODUK</h1>
+                <p class="page-subtitle">Terminal sinkronisasi database untuk komponen PC Mainframe.</p>
             </div>
-            <button onclick="openModal('add')" style="background: #00f2fe; color: #0b0f19; font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: 800; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 0 12px rgba(0, 242, 254, 0.2); transition: all 0.3s ease;">
+            <button onclick="openModal('add')" class="btn-primary-accent">
                 + TAMBAH KOMPONEN
             </button>
         </div>
 
         <!-- BARIS PANEL FILTER & PENCARIAN -->
-        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 12px; padding: 12px 20px; flex-shrink: 0;">
-            <form action="" method="GET" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
-                <div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1; min-width: 250px;">
-                    <label style="font-family: 'Orbitron', sans-serif; font-size: 0.6rem; color: #475569; font-weight: bold; letter-spacing: 0.5px;">SEARCH KEYWORD</label>
-                    <div style="display: flex; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 8px 12px;">
-                        <input type="text" name="search" value="<?= isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" placeholder="Cari nama komponen, spesifikasi socket, atau deskripsi..." style="background: transparent; border: none; color: #fff; font-size: 0.8rem; width: 100%; outline: none; font-family: 'Inter', sans-serif;">
+        <div class="filter-card">
+            <form action="" method="GET" class="filter-form">
+                <div class="filter-group flex-grow-1">
+                    <label class="input-label">SEARCH KEYWORD</label>
+                    <div class="input-box">
+                        <input type="text" name="search" value="<?= isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" placeholder="Cari nama komponen, spesifikasi socket, atau deskripsi..." class="custom-input">
                     </div>
                 </div>
 
-                <div style="display: flex; flex-direction: column; gap: 4px; width: 220px;">
-                    <label style="font-family: 'Orbitron', sans-serif; font-size: 0.6rem; color: #475569; font-weight: bold; letter-spacing: 0.5px;">FILTER CATEGORY</label>
-                    <select name="filter_kategori" style="background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 8px 12px; color: #fff; font-size: 0.8rem; outline: none; font-family: 'Inter', sans-serif; cursor: pointer; width: 100%;">
+                <div class="filter-group width-select">
+                    <label class="input-label">FILTER CATEGORY</label>
+                    <select name="filter_kategori" class="custom-select">
                         <option value="">-- SEMUA KATEGORI --</option>
                         <?php foreach($existing_categories as $cat): ?>
                             <option value="<?= htmlspecialchars($cat); ?>" <?= (isset($_GET['filter_kategori']) && $_GET['filter_kategori'] === $cat) ? 'selected' : ''; ?>>
@@ -225,14 +222,10 @@ include '../includes/sidebar.php';
                     </select>
                 </div>
 
-                <div style="display: flex; gap: 8px; align-self: flex-end; margin-bottom: 2px;">
-                    <button type="submit" style="background: rgba(0, 242, 254, 0.1); border: 1px solid #00f2fe; color: #00f2fe; padding: 8px 20px; border-radius: 8px; font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: bold; cursor: pointer; transition: all 0.2s;">
-                        SCAN SYSTEM
-                    </button>
+                <div class="filter-buttons">
+                    <button type="submit" class="btn-scan">SCAN SYSTEM</button>
                     <?php if(isset($_GET['search']) || isset($_GET['filter_kategori'])): ?>
-                        <a href="manajemen_produk.php" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); color: #64748b; padding: 8px 14px; border-radius: 8px; font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: bold; text-decoration: none; text-align: center; line-height: 1.2;">
-                            RESET
-                        </a>
+                        <a href="manajemen_produk.php" class="btn-reset">RESET</a>
                     <?php endif; ?>
                 </div>
             </form>
@@ -240,59 +233,59 @@ include '../includes/sidebar.php';
 
         <!-- NOTIFIKASI SYSTEM -->
         <?php if (!empty($message)): ?>
-            <div style="padding: 10px 16px; border-radius: 8px; font-size: 0.75rem; font-family: 'Orbitron', sans-serif; font-weight: 700; flex-shrink: 0; <?= $status === 'success' ? 'background: rgba(16, 185, 129, 0.08); border: 1px solid #10b981; color: #10b981;' : 'background: rgba(239, 68, 68, 0.08); border: 1px solid #ef4444; color: #ef4444;'; ?>">
+            <div class="alert-box <?= $status === 'success' ? 'alert-success' : 'alert-error'; ?>">
                 <?= htmlspecialchars($message); ?>
             </div>
         <?php endif; ?>
 
         <!-- BOX TABEL UTAMA -->
-        <div style="background: rgba(11, 15, 25, 0.4); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.04); padding: 20px; display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; backdrop-filter: blur(10px);">
-            <div style="flex-grow: 1; overflow-y: auto;" class="custom-scrollbar">
-                <table style="width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 0.85rem; text-align: left;">
+        <div class="table-card">
+            <div class="table-wrapper custom-scrollbar">
+                <table class="custom-table">
                     <thead>
-                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; letter-spacing: 0.5px;">
-                            <th style="padding: 12px 10px; width: 50px;">ID</th>
-                            <th style="padding: 12px 10px; width: 60px; text-align: center;">FOTO</th>
-                            <th style="padding: 12px 10px;">NAMA KOMPONEN HARDWARE</th>
-                            <th style="padding: 12px 10px; width: 110px;">KATEGORI</th>
-                            <th style="padding: 12px 10px; width: 60px; text-align: center;">STATUS</th>
-                            <th style="padding: 12px 10px; width: 150px;">SPESIFIKASI</th>
-                            <th style="padding: 12px 10px; width: 120px;">HARGA BELI</th>
-                            <th style="padding: 12px 10px; width: 120px;">HARGA JUAL</th>
-                            <th style="padding: 12px 10px; width: 60px; text-align: center;">STOK</th>
-                            <th style="padding: 12px 10px; width: 120px; text-align: center;">TINDAKAN</th>
+                        <tr>
+                            <th style="width: 50px;">ID</th>
+                            <th style="width: 60px; text-align: center;">FOTO</th>
+                            <th>NAMA KOMPONEN HARDWARE</th>
+                            <th style="width: 110px;">KATEGORI</th>
+                            <th style="width: 80px; text-align: center;">STATUS</th>
+                            <th style="width: 150px;">SPESIFIKASI</th>
+                            <th style="width: 120px;">HARGA BELI</th>
+                            <th style="width: 120px;">HARGA JUAL</th>
+                            <th style="width: 60px; text-align: center;">STOK</th>
+                            <th style="width: 120px; text-align: center;">TINDAKAN</th>
                         </tr>
                     </thead>
-                    <tbody style="color: #e2e8f0;">
+                    <tbody>
                         <?php if (empty($list_produk)): ?>
                             <tr>
-                                <td colspan="10" style="text-align: center; padding: 30px; color: #64748b; font-family: 'Orbitron', sans-serif; font-size: 0.75rem;">NO_DATA_FOUND: Manifes hardware tidak ditemukan.</td>
+                                <td colspan="10" class="empty-table-msg">NO DATA FOUND: Manifes hardware tidak ditemukan.</td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($list_produk as $row): ?>
-                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.02);" class="table-row-hover">
-                                    <td style="padding: 12px 10px; font-weight: 700; color: #64748b; font-family: 'Orbitron', sans-serif;">#<?= $row['id_produk']; ?></td>
-                                    <td style="padding: 12px 10px; text-align: center;">
-                                        <img src="<?= $target_dir . htmlspecialchars($row['gambar']); ?>" onerror="this.src='<?= $target_dir; ?>default.png'" style="width: 38px; height: 38px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
+                                <tr class="table-row-hover">
+                                    <td class="col-id">#<?= $row['id_produk']; ?></td>
+                                    <td style="text-align: center;">
+                                        <img src="<?= $target_dir . htmlspecialchars($row['gambar']); ?>" onerror="this.src='<?= $target_dir; ?>default.png'" class="product-img">
                                     </td>
-                                    <td style="padding: 12px 10px; font-weight: 600; color: #ffffff;">
-                                        <?= htmlspecialchars($row['nama_produk']); ?>
-                                        <div style="font-size: 0.7rem; color: #64748b; font-weight: normal; margin-top: 2px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    <td>
+                                        <div class="product-name"><?= htmlspecialchars($row['nama_produk']); ?></div>
+                                        <div class="product-desc">
                                             <?= htmlspecialchars($row['deskripsi'] ?? 'Tanpa deskripsi.'); ?>
                                         </div>
                                     </td>
-                                    <td style="padding: 12px 10px;"><span style="background: rgba(157, 78, 221, 0.08); border: 1px solid rgba(157, 78, 221, 0.2); color: #9d4edd; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; font-family: 'Orbitron', sans-serif;"><?= htmlspecialchars($row['kategori']); ?></span></td>
+                                    <td><span class="badge-category"><?= htmlspecialchars($row['kategori']); ?></span></td>
                                     
-                                    <!-- Menampilkan Status Wajib / Opsional -->
-                                    <td style="padding: 12px 10px; text-align: center;">
+                                    <!-- Status Wajib / Opsional -->
+                                    <td style="text-align: center;">
                                         <?php if ($row['is_wajib'] == 1): ?>
-                                            <span style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); color: #f43f5e; padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: bold; font-family: 'Inter';">WAJIB</span>
+                                            <span class="badge-status badge-wajib">WAJIB</span>
                                         <?php else: ?>
-                                            <span style="background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.3); color: #00f2fe; padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: bold; font-family: 'Inter';">OPSIONAL</span>
+                                            <span class="badge-status badge-opsional">OPSIONAL</span>
                                         <?php endif; ?>
                                     </td>
 
-                                    <td style="padding: 12px 10px; font-size: 0.75rem; color: #94a3b8;">
+                                    <td class="col-spec">
                                         <?php 
                                             $specs = [];
                                             if(!empty($row['socket_cpu'])) $specs[] = "Socket: ".$row['socket_cpu'];
@@ -302,16 +295,16 @@ include '../includes/sidebar.php';
                                             echo !empty($specs) ? implode(' | ', $specs) : '-';
                                         ?>
                                     </td>
-                                    <td style="padding: 12px 10px; font-weight: 600; color: #94a3b8; font-family: 'Orbitron', sans-serif;">Rp <?= number_format($row['harga_beli'], 0, ',', '.'); ?></td>
-                                    <td style="padding: 12px 10px; font-weight: 700; color: #00f2fe; font-family: 'Orbitron', sans-serif;">Rp <?= number_format($row['harga_jual'], 0, ',', '.'); ?></td>
-                                    <td style="padding: 12px 10px; text-align: center; font-weight: bold; color: <?= $row['stok'] <= 3 ? '#ef4444' : '#10b981'; ?>"><?= $row['stok']; ?></td>
-                                    <td style="padding: 12px 10px; text-align: center;">
-                                        <div style="display: flex; gap: 6px; justify-content: center;">
-                                            <button onclick="openModal('edit', <?= htmlspecialchars(json_encode($row)); ?>)" style="background: rgba(56, 189, 248, 0.05); border: 1px solid rgba(56, 189, 248, 0.2); color: #38bdf8; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; cursor: pointer; font-family: 'Orbitron', sans-serif; font-weight: 700;">EDIT</button>
+                                    <td class="col-harga-beli">Rp <?= number_format($row['harga_beli'], 0, ',', '.'); ?></td>
+                                    <td class="col-harga-jual">Rp <?= number_format($row['harga_jual'], 0, ',', '.'); ?></td>
+                                    <td class="col-stok <?= $row['stok'] <= 3 ? 'stok-low' : 'stok-normal'; ?>"><?= $row['stok']; ?></td>
+                                    <td style="text-align: center;">
+                                        <div class="action-btn-group">
+                                            <button onclick="openModal('edit', <?= htmlspecialchars(json_encode($row)); ?>)" class="btn-action-edit">EDIT</button>
                                             <form action="" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus komponen ini?');" style="display:inline;">
                                                 <input type="hidden" name="action" value="delete">
                                                 <input type="hidden" name="id_produk" value="<?= $row['id_produk']; ?>">
-                                                <button type="submit" style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; cursor: pointer; font-family: 'Orbitron', sans-serif; font-weight: 700;">HAPUS</button>
+                                                <button type="submit" class="btn-action-delete">HAPUS</button>
                                             </form>
                                         </div>
                                     </td>
@@ -325,22 +318,22 @@ include '../includes/sidebar.php';
     </div>
 
     <!-- MODAL POPUP FORM TAMBAH / EDIT -->
-    <div id="crudModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(6, 8, 12, 0.85); backdrop-filter: blur(5px); z-index: 9999; justify-content: center; align-items: center;">
-        <div style="background: #0b0f19; border: 1px solid rgba(0, 242, 254, 0.2); border-radius: 16px; width: 100%; max-width: 520px; padding: 25px; box-shadow: 0 0 30px rgba(0,242,254,0.15); max-height: 90vh; overflow-y: auto;" class="custom-scrollbar">
-            <h3 id="modalTitle" style="color: #ffffff; font-family: 'Orbitron', sans-serif; font-size: 1.1rem; margin-top: 0; margin-bottom: 20px; letter-spacing: 1px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px;">INITIALIZE_NEW_HARDWARE_MODULE</h3>
+    <div id="crudModal" class="modal-backdrop">
+        <div class="modal-card custom-scrollbar">
+            <h3 id="modalTitle" class="modal-title">NEW HARDWARE MODULE</h3>
             
             <form action="" method="POST" enctype="multipart/form-data">
                 <input type="hidden" id="modalAction" name="action" value="add">
                 <input type="hidden" id="modalId" name="id_produk" value="">
 
-                <div style="margin-bottom: 12px;">
-                    <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; font-weight: 800; margin-bottom: 6px;">NAMA_KOMPONEN</label>
-                    <input type="text" id="modalNama" name="nama_produk" required style="width: 100%; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 10px; color: #fff; font-size: 0.85rem; box-sizing: border-box;" placeholder="e.g. AMD Ryzen 5 7500F">
+                <div class="form-group">
+                    <label class="input-label">NAMA KOMPONEN</label>
+                    <input type="text" id="modalNama" name="nama_produk" required class="custom-input" placeholder="e.g. AMD Ryzen 5 7500F">
                 </div>
 
-                <div style="margin-bottom: 12px;">
-                    <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; font-weight: 800; margin-bottom: 6px;">KATEGORI_MODULE</label>
-                    <select id="modalKategori" name="kategori" required onchange="checkCategory(this.value)" style="width: 100%; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 10px; color: #fff; font-size: 0.85rem; box-sizing: border-box;">
+                <div class="form-group">
+                    <label class="input-label">KATEGORI MODULE</label>
+                    <select id="modalKategori" name="kategori" required onchange="checkCategory(this.value)" class="custom-select">
                         <option value="Prosesor">Prosesor</option>
                         <option value="Motherboard">Motherboard</option>
                         <option value="RAM">RAM</option>
@@ -357,85 +350,85 @@ include '../includes/sidebar.php';
                     </select>
                 </div>
 
-                <!-- CONTAINER INPUT KATEGORI BARU & TOGGLE WAJIB (Dihide secara default) -->
-                <div id="newCategoryWrapper" style="margin-bottom: 12px; display: none; flex-direction: column; gap: 12px;">
+                <!-- CONTAINER INPUT KATEGORI BARU & TOGGLE WAJIB -->
+                <div id="newCategoryWrapper" class="new-category-box">
                     <div>
-                        <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #00f2fe; font-weight: 800; margin-bottom: 6px;">KATEGORI_BARU_TEXT</label>
-                        <input type="text" id="modalKategoriBaru" name="kategori_baru" style="width: 100%; background: #06080c; border: 1px solid #00f2fe; border-radius: 8px; padding: 10px; color: #fff; font-size: 0.85rem; box-sizing: border-box;" placeholder="Masukkan nama kategori baru">
+                        <label class="input-label highlight-label">KATEGORI BARU TEXT</label>
+                        <input type="text" id="modalKategoriBaru" name="kategori_baru" class="custom-input highlight-border" placeholder="Masukkan nama kategori baru">
                     </div>
                     
                     <div>
-                        <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #00f2fe; font-weight: 800; margin-bottom: 6px;">TIPE_KATEGORI_BARU</label>
-                        <div style="display: flex; gap: 20px; align-items: center; background: rgba(6, 8, 12, 0.4); padding: 12px; border-radius: 8px; border: 1px dashed rgba(0, 242, 254, 0.2);">
-                            <label style="color: #ffffff; font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer; font-family: 'Inter', sans-serif;">
-                                <input type="radio" name="is_wajib_baru" value="1" checked style="accent-color: #00f2fe;"> 
+                        <label class="input-label highlight-label">TIPE KATEGORI BARU</label>
+                        <div class="radio-group-box">
+                            <label class="radio-label">
+                                <input type="radio" name="is_wajib_baru" value="1" checked class="custom-radio"> 
                                 <span>Wajib (Core Component)</span>
                             </label>
-                            <label style="color: #ffffff; font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer; font-family: 'Inter', sans-serif;">
-                                <input type="radio" name="is_wajib_baru" value="0" style="accent-color: #00f2fe;"> 
+                            <label class="radio-label">
+                                <input type="radio" name="is_wajib_baru" value="0" class="custom-radio"> 
                                 <span>Opsional (Supporting/Accessories)</span>
                             </label>
                         </div>
                     </div>
                 </div>
 
-                <!-- DUA INPUT HARGA (BELI DAN JUAL) BERDAMPINGAN -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <!-- DUA INPUT HARGA BERDAMPINGAN -->
+                <div class="grid-2-col">
                     <div>
-                        <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; font-weight: 800; margin-bottom: 6px;">HARGA BELI (RP)</label>
-                        <input type="number" id="modalHargaBeli" name="harga_beli" required style="width: 100%; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 10px; color: #fff; font-size: 0.85rem; box-sizing: border-box;" placeholder="2400000">
+                        <label class="input-label">HARGA BELI (RP)</label>
+                        <input type="number" id="modalHargaBeli" name="harga_beli" required class="custom-input" placeholder="2400000">
                     </div>
                     <div>
-                        <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; font-weight: 800; margin-bottom: 6px;">HARGA JUAL (RP)</label>
-                        <input type="number" id="modalHargaJual" name="harga_jual" required style="width: 100%; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 10px; color: #fff; font-size: 0.85rem; box-sizing: border-box;" placeholder="2800000">
+                        <label class="input-label">HARGA JUAL (RP)</label>
+                        <input type="number" id="modalHargaJual" name="harga_jual" required class="custom-input" placeholder="2800000">
                     </div>
                 </div>
 
-                <div style="margin-bottom: 12px;">
-                    <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; font-weight: 800; margin-bottom: 6px;">STOK QUANTITY</label>
-                    <input type="number" id="modalStok" name="stok" required style="width: 100%; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 10px; color: #fff; font-size: 0.85rem; box-sizing: border-box;" placeholder="15">
+                <div class="form-group">
+                    <label class="input-label">STOK QUANTITY</label>
+                    <input type="number" id="modalStok" name="stok" required class="custom-input" placeholder="15">
                 </div>
 
-                <div style="margin-bottom: 12px;">
-                    <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; font-weight: 800; margin-bottom: 6px;">UPLOAD_HARDWARE_IMAGE</label>
-                    <input type="file" name="gambar" accept="image/*" style="width: 100%; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 8px; color: #64748b; font-size: 0.8rem; box-sizing: border-box;">
+                <div class="form-group">
+                    <label class="input-label">UPLOAD HARDWARE IMAGE</label>
+                    <input type="file" name="gambar" accept="image/*" class="custom-file-input">
                 </div>
 
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; font-weight: 800; margin-bottom: 6px;">DESKRIPSI_PRODUK</label>
-                    <textarea id="modalDeskripsi" name="deskripsi" rows="3" style="width: 100%; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 10px; color: #fff; font-size: 0.85rem; box-sizing: border-box; font-family: 'Inter', sans-serif; resize: none;" placeholder="Tuliskan detail deskripsi spesifikasi modul hardware di sini..."></textarea>
+                <div class="form-group">
+                    <label class="input-label">DESKRIPSI PRODUK</label>
+                    <textarea id="modalDeskripsi" name="deskripsi" rows="3" class="custom-textarea" placeholder="Tuliskan detail deskripsi spesifikasi modul hardware di sini..."></textarea>
                 </div>
 
                 <!-- SPECIFICATIONS METADATA (OPTIONAL) -->
-                <div style="border-top: 1px dashed rgba(255,255,255,0.05); padding-top: 12px; margin-bottom: 20px;">
-                    <span style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.7rem; color: #00f2fe; font-weight: 800; margin-bottom: 10px;">SPECIFICATIONS_METADATA (OPTIONAL)</span>
+                <div class="metadata-section">
+                    <span class="metadata-title">SPECIFICATIONS METADATA (OPTIONAL)</span>
                     
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                    <div class="grid-2-col" style="margin-bottom: 12px;">
                         <div>
-                            <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; margin-bottom: 4px;">SOCKET CPU</label>
-                            <input type="text" id="modalSocket" name="socket_cpu" style="width: 100%; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 8px; color: #fff; font-size: 0.8rem; box-sizing: border-box;" placeholder="e.g. AM5, LGA1700">
+                            <label class="input-label">SOCKET CPU</label>
+                            <input type="text" id="modalSocket" name="socket_cpu" class="custom-input" placeholder="e.g. AM5, LGA1700">
                         </div>
                         <div>
-                            <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; margin-bottom: 4px;">TIPE RAM</label>
-                            <input type="text" id="modalTipeRam" name="tipe_ram" style="width: 100%; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 8px; color: #fff; font-size: 0.8rem; box-sizing: border-box;" placeholder="e.g. DDR4, DDR5">
+                            <label class="input-label">TIPE RAM</label>
+                            <input type="text" id="modalTipeRam" name="tipe_ram" class="custom-input" placeholder="e.g. DDR4, DDR5">
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="grid-2-col">
                         <div>
-                            <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; margin-bottom: 4px;">WATTAGE (W)</label>
-                            <input type="number" id="modalWattage" name="wattage" style="width: 100%; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 8px; color: #fff; font-size: 0.8rem; box-sizing: border-box;" placeholder="e.g. 650, 750">
+                            <label class="input-label">WATTAGE (W)</label>
+                            <input type="number" id="modalWattage" name="wattage" class="custom-input" placeholder="e.g. 650, 750">
                         </div>
                         <div>
-                            <label style="display: block; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; margin-bottom: 4px;">FORM FACTOR</label>
-                            <input type="text" id="modalFormFactor" name="form_factor" style="width: 100%; background: #06080c; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 8px; color: #fff; font-size: 0.8rem; box-sizing: border-box;" placeholder="e.g. ATX, Micro-ATX">
+                            <label class="input-label">FORM FACTOR</label>
+                            <input type="text" id="modalFormFactor" name="form_factor" class="custom-input" placeholder="e.g. ATX, Micro-ATX">
                         </div>
                     </div>
                 </div>
 
-                <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button type="button" onclick="closeModal()" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); color: #64748b; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: 700;">BATAL</button>
-                    <button type="submit" style="background: #00f2fe; border: none; color: #0b0f19; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: 800; box-shadow: 0 0 10px rgba(0, 242, 254, 0.4);">SIMPAN_DATA</button>
+                <div class="modal-footer-btns">
+                    <button type="button" onclick="closeModal()" class="btn-cancel">BATAL</button>
+                    <button type="submit" class="btn-save">SIMPAN DATA</button>
                 </div>
             </form>
         </div>
@@ -481,7 +474,7 @@ function openModal(type, data = null) {
     modal.style.display = 'flex';
 
     if (type === 'add') {
-        title.innerText = 'INITIALIZE_NEW_HARDWARE_MODULE';
+        title.innerText = 'NEW ARDWARE MODULE';
         action.value = 'add';
         idField.value = '';
         namaField.value = '';
@@ -495,7 +488,7 @@ function openModal(type, data = null) {
         wattField.value = '';
         formField.value = '';
     } else if (type === 'edit' && data) {
-        title.innerText = 'UPDATE_EXISTING_MODULE_CORE';
+        title.innerText = 'UPDATEEXISTING MODULE';
         action.value = 'edit';
         idField.value = data.id_produk;
         namaField.value = data.nama_produk;
@@ -521,8 +514,7 @@ function openModal(type, data = null) {
             checkCategory('Lainnya');
             document.getElementById('modalKategoriBaru').value = data.kategori;
             
-            // Set radio button status wajib/opsional sesuai data edit
-            const isWajibRadios = document.getElementsByName('is_wajib_baru');
+            const isWajibRadios = document.getElementsByName('is wajib baru');
             if (parseInt(data.is_wajib) === 1) {
                 isWajibRadios[0].checked = true;
             } else {
@@ -538,9 +530,489 @@ function closeModal() {
 </script>
 
 <style>
+    /* ==========================================
+       CSS STYLING & VARIABLE LIGHT/DARK MODE 
+       ========================================== */
+    
+    /* Variable Default (Dark Mode) */
+    :root {
+        --bg-primary: #06080c;
+        --bg-card: rgba(11, 15, 25, 0.6);
+        --bg-input: #06080c;
+        --border-color: rgba(255, 255, 255, 0.08);
+        --accent-color: #00f2fe;
+        --text-primary: #ffffff;
+        --text-muted: #64748b;
+        --text-sub: #94a3b8;
+        --table-header-color: #475569;
+        --btn-text: #0b0f19;
+        --row-hover: rgba(255, 255, 255, 0.02);
+        --modal-bg: #0b0f19;
+    }
+
+    /* Override untuk Light Mode */
+    body.light-mode {
+        --bg-primary: #f8fafc !important;
+        --bg-card: #ffffff !important;
+        --bg-input: #f1f5f9 !important;
+        --border-color: #cbd5e1 !important;
+        --accent-color: #0284c7 !important;
+        --text-primary: #0f172a !important;
+        --text-muted: #334155 !important;
+        --text-sub: #475569 !important;
+        --table-header-color: #1e293b !important;
+        --btn-text: #ffffff !important;
+        --row-hover: #f1f5f9 !important;
+        --modal-bg: #ffffff !important;
+    }
+
+    /* Container Layout */
+    .page-container {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 70px);
+        justify-content: space-between;
+        box-sizing: border-box;
+        background: var(--bg-primary);
+        overflow: hidden;
+        transition: background 0.3s ease;
+    }
+
+    .page-content {
+        padding: 20px 30px 10px 30px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        overflow: hidden;
+    }
+
+    .header-action-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .page-title {
+        color: var(--accent-color);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.4rem;
+        font-weight: 900;
+        margin: 0;
+        letter-spacing: 1px;
+    }
+
+    .page-subtitle {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        margin-top: 4px;
+        font-family: 'Inter', sans-serif;
+        margin-bottom: 0;
+    }
+
+    .btn-primary-accent {
+        background: var(--accent-color);
+        color: var(--btn-text);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 800;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 0 12px rgba(0, 242, 254, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    /* Filter Panel */
+    .filter-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 12px 20px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .filter-form {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .flex-grow-1 { flex-grow: 1; min-width: 250px; }
+    .width-select { width: 220px; }
+
+    .input-label {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.6rem;
+        color: var(--text-muted);
+        font-weight: bold;
+        letter-spacing: 0.5px;
+    }
+
+    .input-box {
+        display: flex;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 8px 12px;
+    }
+
+    .custom-input, .custom-select, .custom-textarea {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 8px 12px;
+        color: var(--text-primary);
+        font-size: 0.8rem;
+        outline: none;
+        font-family: 'Inter', sans-serif;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .custom-textarea {
+        resize: none;
+    }
+
+    .filter-buttons {
+        display: flex;
+        gap: 8px;
+        align-self: flex-end;
+        margin-bottom: 2px;
+    }
+
+    .btn-scan {
+        background: rgba(2, 132, 199, 0.1);
+        border: 1px solid var(--accent-color);
+        color: var(--accent-color);
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-reset {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        font-weight: bold;
+        text-decoration: none;
+        text-align: center;
+        line-height: 1.2;
+    }
+
+    /* Alerts */
+    .alert-box {
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .alert-success { background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; }
+    .alert-error { background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; }
+
+    /* Table Component */
+    .table-card {
+        background: var(--bg-card);
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+    }
+
+    .table-wrapper {
+        flex-grow: 1;
+        overflow-y: auto;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.85rem;
+        text-align: left;
+    }
+
+    .custom-table thead tr {
+        border-bottom: 1px solid var(--border-color);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.65rem;
+        color: var(--table-header-color);
+        letter-spacing: 0.5px;
+    }
+
+    .custom-table th {
+        padding: 12px 10px;
+    }
+
+    .custom-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-primary);
+    }
+
+    .table-row-hover:hover {
+        background: var(--row-hover);
+    }
+
+    .empty-table-msg {
+        text-align: center;
+        padding: 30px;
+        color: var(--text-muted);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+    }
+
+    .col-id {
+        font-weight: 700;
+        color: var(--text-muted);
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    .product-img {
+        width: 38px;
+        height: 38px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .product-desc {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        font-weight: normal;
+        margin-top: 2px;
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Badges */
+    .badge-category {
+        background: rgba(157, 78, 221, 0.1);
+        border: 1px solid rgba(157, 78, 221, 0.3);
+        color: #9d4edd;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: bold;
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    body.light-mode .badge-category {
+        background: rgba(126, 34, 206, 0.1);
+        border-color: #7e22ce;
+        color: #7e22ce;
+    }
+
+    .badge-status {
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-weight: bold;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .badge-wajib { background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); color: #f43f5e; }
+    .badge-opsional { background: rgba(0, 242, 254, 0.1); border: 1px solid var(--accent-color); color: var(--accent-color); }
+
+    .col-spec { font-size: 0.75rem; color: var(--text-sub); }
+    .col-harga-beli { font-weight: 600; color: var(--text-sub); font-family: 'Orbitron', sans-serif; }
+    .col-harga-jual { font-weight: 700; color: var(--accent-color); font-family: 'Orbitron', sans-serif; }
+
+    .col-stok { font-weight: bold; text-align: center; }
+    .stok-low { color: #ef4444; }
+    .stok-normal { color: #10b981; }
+
+    .action-btn-group { display: flex; gap: 6px; justify-content: center; }
+
+    .btn-action-edit {
+        background: rgba(56, 189, 248, 0.08);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        color: #0284c7;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        cursor: pointer;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+    }
+
+    .btn-action-delete {
+        background: rgba(239, 68, 68, 0.08);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #ef4444;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        cursor: pointer;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+    }
+
+    /* Modal Styling */
+    .modal-backdrop {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(5px);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-card {
+        background: var(--modal-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 520px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal-title {
+        color: var(--text-primary);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.1rem;
+        margin-top: 0;
+        margin-bottom: 20px;
+        letter-spacing: 1px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 10px;
+    }
+
+    .form-group { margin-bottom: 12px; }
+
+    .new-category-box {
+        margin-bottom: 12px;
+        display: none;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .highlight-label { color: var(--accent-color); }
+    .highlight-border { border-color: var(--accent-color); }
+
+    .radio-group-box {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        background: var(--bg-input);
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px dashed var(--border-color);
+    }
+
+    .radio-label {
+        color: var(--text-primary);
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .custom-radio { accent-color: var(--accent-color); }
+    .grid-2-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .custom-file-input {
+        width: 100%;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 8px;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        box-sizing: border-box;
+    }
+
+    .metadata-section {
+        border-top: 1px dashed var(--border-color);
+        padding-top: 12px;
+        margin-bottom: 20px;
+    }
+
+    .metadata-title {
+        display: block;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.7rem;
+        color: var(--accent-color);
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .modal-footer-btns {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .btn-cancel {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .btn-save {
+        background: var(--accent-color);
+        border: none;
+        color: var(--btn-text);
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 800;
+        box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+    }
+
+    /* Scrollbar */
     .custom-scrollbar::-webkit-scrollbar { width: 5px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.01); }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.1); border-radius: 10px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(0, 242, 254, 0.3); }
-    .table-row-hover:hover { background: rgba(255, 255, 255, 0.01); }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 10px; opacity: 0.5; }
 </style>

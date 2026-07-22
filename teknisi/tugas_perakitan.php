@@ -105,29 +105,29 @@ include '../includes/header.php';
 include '../includes/sidebar.php';
 ?>
 
-<div style="flex-grow: 1; display: flex; flex-direction: column; height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: #06080c; overflow: hidden;">
+<div style="flex-grow: 1; display: flex; flex-direction: column; height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: var(--bg-body); overflow: hidden;">
     <div style="padding: 20px 30px 10px 30px; flex-grow: 1; display: flex; flex-direction: column; gap: 15px; overflow: hidden;">
         
         <div>
-            <h1 style="color: #00f2fe; font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0; letter-spacing: 1px; text-shadow: 0 0 15px rgba(0, 242, 254, 0.4);">
-                RIG ASSEMBLY TASKS
+            <h1 style="color: var(--cyan-accent); font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0; letter-spacing: 1px;">
+                DAFTAR PERAKITAN KOMPUTER
             </h1>
-            <p style="color: #64748b; font-size: 0.75rem; margin-top: 4px; font-family: 'Inter', sans-serif; margin-bottom: 0;">
+            <p style="color: var(--text-muted); font-size: 0.75rem; margin-top: 4px; font-family: 'Inter', sans-serif; margin-bottom: 0;">
                 Penentuan tarif awal perakitan hardware dan eksekusi integrasi pemasangan komponen client.
             </p>
         </div>
 
         <?php if (!empty($message)): ?>
-            <div style="padding: 10px 16px; border-radius: 8px; font-size: 0.75rem; font-family: 'Orbitron', sans-serif; font-weight: 700; flex-shrink: 0; <?= $status_msg === 'success' ? 'background: rgba(16, 185, 129, 0.08); border: 1px solid #10b981; color: #10b981;' : 'background: rgba(239, 68, 68, 0.08); border: 1px solid #ef4444; color: #ef4444;'; ?>">
+            <div style="padding: 10px 16px; border-radius: 8px; font-size: 0.75rem; font-family: 'Orbitron', sans-serif; font-weight: 700; flex-shrink: 0; <?= $status_msg === 'success' ? 'background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981;' : 'background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444;'; ?>">
                 <?= htmlspecialchars($message); ?>
             </div>
         <?php endif; ?>
 
-        <div style="background: rgba(11, 15, 25, 0.4); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.04); padding: 20px; display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; backdrop-filter: blur(10px);">
+        <div style="background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); padding: 20px; display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; box-shadow: 0 4px 20px var(--shadow-color);">
             <div style="flex-grow: 1; overflow-y: auto;" class="custom-scrollbar">
                 <table style="width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 0.85rem; text-align: left;">
                     <thead>
-                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; letter-spacing: 0.5px;">
+                        <tr style="border-bottom: 1px solid var(--border-color); font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.5px;">
                             <th style="padding: 12px 10px; width: 60px;">ORDER_ID</th>
                             <th style="padding: 12px 10px; width: 150px;">NOTA TRANSAKSI</th>
                             <th style="padding: 12px 10px;">PELANGGAN</th>
@@ -137,30 +137,30 @@ include '../includes/sidebar.php';
                             <th style="padding: 12px 10px; width: 220px; text-align: center;">AKSI INTERAKSI</th>
                         </tr>
                     </thead>
-                    <tbody style="color: #e2e8f0;">
+                    <tbody style="color: var(--text-main);">
                         <?php if (empty($list_tugas)): ?>
                             <tr>
-                                <td colspan="7" style="text-align: center; padding: 30px; color: #64748b; font-family: 'Orbitron', sans-serif; font-size: 0.75rem;">EMPTY TASKS: Tidak ada antrean jasa perakitan PC.</td>
+                                <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted); font-family: 'Orbitron', sans-serif; font-size: 0.75rem;">EMPTY_TASKS: Tidak ada antrean jasa perakitan PC.</td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($list_tugas as $row): ?>
-                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.02);">
-                                    <td style="padding: 12px 10px; font-weight: 700; color: #64748b; font-family: 'Orbitron', sans-serif;">#<?= $row['id_order']; ?></td>
-                                    <td style="padding: 12px 10px; font-weight: bold; color: #38bdf8; font-family: 'Orbitron', sans-serif;"><?= htmlspecialchars($row['nota_transaksi']); ?></td>
-                                    <td style="padding: 12px 10px;"><?= htmlspecialchars($row['nama_lengkap']); ?></td>
-                                    <td style="padding: 12px 10px; color: #9d4edd; font-weight: bold;">
+                                <tr style="border-bottom: 1px solid var(--border-color);">
+                                    <td style="padding: 12px 10px; font-weight: 700; color: var(--text-muted); font-family: 'Orbitron', sans-serif;">#<?= $row['id_order']; ?></td>
+                                    <td style="padding: 12px 10px; font-weight: bold; color: var(--cyan-accent); font-family: 'Orbitron', sans-serif;"><?= htmlspecialchars($row['nota_transaksi']); ?></td>
+                                    <td style="padding: 12px 10px; color: var(--text-main);"><?= htmlspecialchars($row['nama_lengkap']); ?></td>
+                                    <td style="padding: 12px 10px; color: var(--purple-accent); font-weight: bold;">
                                         <?= $row['biaya_teknisi'] > 0 ? 'Rp '.number_format($row['biaya_teknisi'], 0, ',', '.') : ($row['status_pesanan'] === 'Dibatalkan' ? 'Rp 0' : 'Belum Ditentukan'); ?>
                                     </td>
-                                    <td style="padding: 12px 10px; font-weight: 700;">Rp <?= number_format($row['total_bayar'], 0, ',', '.'); ?></td>
+                                    <td style="padding: 12px 10px; font-weight: 700; color: var(--text-main);">Rp <?= number_format($row['total_bayar'], 0, ',', '.'); ?></td>
                                     <td style="padding: 12px 10px; text-align: center;">
                                         <?php 
                                             $st = $row['status_pesanan'];
-                                            $badge = 'background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1);';
-                                            if ($st === 'Menunggu Harga Teknisi') $badge = 'background: rgba(157, 78, 221, 0.1); color: #9d4edd; border: 1px solid #9d4edd;';
-                                            elseif ($st === 'Verifikasi Pembayaran') $badge = 'background: rgba(234, 179, 8, 0.06); color: #eab308; border: 1px solid rgba(234, 179, 8, 0.2);';
-                                            elseif ($st === 'Merakit (Teknisi)') $badge = 'background: rgba(0, 242, 254, 0.1); color: #00f2fe; border: 1px solid #00f2fe;';
-                                            elseif ($st === 'Diproses') $badge = 'background: rgba(16, 185, 129, 0.06); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2);';
-                                            elseif ($st === 'Dibatalkan') $badge = 'background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444;'; // Badge Dibatalkan baru
+                                            $badge = 'background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-color);';
+                                            if ($st === 'Menunggu Harga Teknisi') $badge = 'background: rgba(157, 78, 221, 0.12); color: var(--purple-accent); border: 1px solid var(--purple-accent);';
+                                            elseif ($st === 'Verifikasi Pembayaran') $badge = 'background: rgba(234, 179, 8, 0.12); color: #d97706; border: 1px solid #d97706;';
+                                            elseif ($st === 'Merakit (Teknisi)') $badge = 'background: rgba(2, 132, 199, 0.12); color: var(--cyan-accent); border: 1px solid var(--cyan-accent);';
+                                            elseif ($st === 'Diproses') $badge = 'background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid #10b981;';
+                                            elseif ($st === 'Dibatalkan') $badge = 'background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid #ef4444;';
                                         ?>
                                         <span style="display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; font-family: 'Orbitron'; <?= $badge; ?>">
                                             <?= strtoupper($st); ?>
@@ -173,22 +173,22 @@ include '../includes/sidebar.php';
                                                 🔒 LOCKED_ORDER_CANCELLED
                                             </span>
                                         <?php elseif ($st === 'Menunggu Harga Teknisi'): ?>
-                                            <form action="" method="POST" style="margin:0; display: flex; gap: 5px;">
+                                            <form action="" method="POST" style="margin:0; display: flex; gap: 5px; justify-content: center;">
                                                 <input type="hidden" name="action" value="input_tarif">
                                                 <input type="hidden" name="id_order" value="<?= $row['id_order']; ?>">
-                                                <input type="number" name="biaya_teknisi" placeholder="Tarif Rp" required style="background: #06080c; border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; width: 90px; outline: none;">
-                                                <button type="submit" style="background: #9d4edd; border: none; color: #fff; font-size: 0.7rem; font-family: 'Orbitron'; font-weight: bold; padding: 5px 8px; border-radius: 6px; cursor: pointer;">SET</button>
+                                                <input type="number" name="biaya_teknisi" placeholder="Tarif Rp" required style="background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; width: 90px; outline: none;">
+                                                <button type="submit" style="background: var(--purple-accent); border: none; color: #fff; font-size: 0.7rem; font-family: 'Orbitron'; font-weight: bold; padding: 5px 10px; border-radius: 6px; cursor: pointer;">SET</button>
                                             </form>
                                         <?php elseif ($st === 'Merakit (Teknisi)'): ?>
                                             <form action="" method="POST" style="margin:0;">
                                                 <input type="hidden" name="action" value="selesai_merakit">
                                                 <input type="hidden" name="id_order" value="<?= $row['id_order']; ?>">
-                                                <button type="submit" style="background: #10b981; border: none; color: #000; font-size: 0.7rem; font-family: 'Orbitron'; font-weight: bold; padding: 6px 12px; border-radius: 6px; cursor: pointer; width: 100%;">
+                                                <button type="submit" style="background: #10b981; border: none; color: #fff; font-size: 0.7rem; font-family: 'Orbitron'; font-weight: bold; padding: 6px 12px; border-radius: 6px; cursor: pointer; width: 100%;">
                                                     SELESAI MERAKIT
                                                 </button>
                                             </form>
                                         <?php else: ?>
-                                            <span style="color: #64748b; font-size: 0.75rem; font-family: 'Orbitron';">NO_ACTION_REQUIRED</span>
+                                            <span style="color: var(--text-muted); font-size: 0.75rem; font-family: 'Orbitron';">NO_ACTION_REQUIRED</span>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -204,7 +204,7 @@ include '../includes/sidebar.php';
 
 <style>
     .custom-scrollbar::-webkit-scrollbar { width: 5px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.01); }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.1); border-radius: 10px; }
-    .table-row-hover:hover { background: rgba(255, 255, 255, 0.01); }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+    .table-row-hover:hover { background: var(--bg-hover); }
 </style>

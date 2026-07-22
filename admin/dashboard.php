@@ -6,269 +6,304 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Proteksi halaman: Pastikan user login dan merupakan Admin
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'Admin') {
-    header("Location: ../index.php");
+    header("Location: ../login.php");
     exit();
 }
 
-// Menghubungkan ke database menggunakan PDO sesuai file konfigurasi Anda
-include '../config/koneksi.php'; 
+// Integrasi koneksi database PDO / MySQLi
+require_once '../config/koneksi.php';
 
-try {
-    // ==========================================
-    // 1. QUERY REAL-TIME UNTUK WIDGET STATISTIK
-    // ==========================================
+// 1. Query Stat Cards Admin
+// Total Produk
+$stmt_prod = $pdo->query("SELECT COUNT(*) FROM products");
+$total_produk = $stmt_prod->fetchColumn() ?: 0;
 
-    // Stat 1: Total Pendapatan dari order yang berhasil (Selain Verifikasi Pembayaran)
-    $stmt_pendapatan = $pdo->query("SELECT SUM(total_bayar) AS total FROM orders WHERE status_pesanan != 'Verifikasi Pembayaran'");
-    $data_pendapatan = $stmt_pendapatan->fetch();
-    $total_pendapatan = $data_pendapatan['total'] ?? 0;
+// Pesanan Perlu Diproses (Pending / Diproses)
+$stmt_orders_pending = $pdo->query("SELECT COUNT(*) FROM orders WHERE status_pesanan NOT IN ('Selesai', 'Dibatalkan')");
+$pesanan_pending = $stmt_orders_pending->fetchColumn() ?: 0;
 
-    // Stat 2: Antrean Validasi Pesanan Online (Status: Verifikasi Pembayaran & Tipe: Online)
-    $stmt_pending = $pdo->query("SELECT COUNT(*) AS total FROM orders WHERE status_pesanan = 'Verifikasi Pembayaran' AND tipe_penjualan = 'Online'");
-    $data_pending = $stmt_pending->fetch();
-    $total_pending = $data_pending['total'] ?? 0;
+// Total Pelanggan
+$stmt_users = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'Pelanggan'");
+$total_pelanggan = $stmt_users->fetchColumn() ?: 0;
 
-    // Stat 3: Total Stok Hardware (Jumlah total unit dari seluruh produk)
-    $stmt_stok = $pdo->query("SELECT SUM(stok) AS total FROM products");
-    $data_stok = $stmt_stok->fetch();
-    $total_stok = $data_stok['total'] ?? 0;
+// Total Pendapatan (Pesanan Selesai)
+$stmt_income = $pdo->query("SELECT SUM(total_bayar) FROM orders WHERE status_pesanan = 'Selesai'");
+$total_pendapatan = $stmt_income->fetchColumn() ?: 0;
 
-    // Stat 4: Total User/Pelanggan Terdaftar
-    $stmt_user = $pdo->query("SELECT COUNT(*) AS total FROM users WHERE role = 'Pelanggan'");
-    $data_user = $stmt_user->fetch();
-    $total_user = $data_user['total'] ?? 0;
+// 2. Query Data Grafik 1: Pendapatan 6 Transaksi Terakhir (Selesai)
+$stmt_chart_bar = $pdo->query("
+    SELECT nota_transaksi, total_bayar, tanggal_transaksi 
+    FROM orders 
+    WHERE status_pesanan = 'Selesai'
+    ORDER BY tanggal_transaksi DESC LIMIT 6
+");
+$raw_bar = $stmt_chart_bar->fetchAll(PDO::FETCH_ASSOC);
 
-    // ==========================================
-    // 2. QUERY CHART.JS: PENDAPATAN BULANAN
-    // ==========================================
-    $tahun_ini = date('Y');
-    $stmt_chart = $pdo->prepare("
-        SELECT MONTH(tanggal_transaksi) as bulan, SUM(total_bayar) as omset 
-        FROM orders 
-        WHERE YEAR(tanggal_transaksi) = :tahun AND status_pesanan != 'Verifikasi Pembayaran'
-        GROUP BY MONTH(tanggal_transaksi)
-        ORDER BY MONTH(tanggal_transaksi) ASC
-    ");
-    $stmt_chart->execute(['tahun' => $tahun_ini]);
-    
-    // Inisialisasi array 12 bulan dengan nilai 0
-    $omset_bulanan = array_fill(1, 12, 0);
-    while ($row = $stmt_chart->fetch()) {
-        $omset_bulanan[(int)$row['bulan']] = (int)$row['omset'];
-    }
-    $json_omset = json_encode(array_values($omset_bulanan));
-
-    // ==========================================
-    // 3. QUERY LOG TRANSAKSI TERBARU (LIMIT 5)
-    // ==========================================
-    $stmt_log = $pdo->query("
-        SELECT o.*, u.nama_lengkap 
-        FROM orders o 
-        LEFT JOIN users u ON o.id_user = u.id_user 
-        ORDER BY o.tanggal_transaksi DESC 
-        LIMIT 5
-    ");
-    $logs = $stmt_log->fetchAll();
-
-} catch (PDOException $e) {
-    // Penanganan error database secara aman
-    die("Gagal memuat data mainframe dashboard: " . $e->getMessage());
+$bar_labels = [];
+$bar_data = [];
+foreach (array_reverse($raw_bar) as $row) {
+    $bar_labels[] = date('d/m/Y', strtotime($row['tanggal_transaksi']));
+    $bar_data[] = (int)$row['total_bayar'];
 }
 
-// Memanggil file layout header dan sidebar khusus admin
+// 3. Query Data Grafik 2: Distribusi Status Seluruh Pesanan (Donut Chart)
+$stmt_chart_donut = $pdo->query("
+    SELECT status_pesanan, COUNT(*) AS jumlah 
+    FROM orders 
+    GROUP BY status_pesanan
+");
+$raw_donut = $stmt_chart_donut->fetchAll(PDO::FETCH_ASSOC);
+
+$donut_labels = [];
+$donut_data = [];
+foreach ($raw_donut as $row) {
+    $donut_labels[] = $row['status_pesanan'];
+    $donut_data[] = (int)$row['jumlah'];
+}
+
+// 4. Query 5 Pesanan Terbaru untuk Ringkasan Admin
+$stmt_latest_orders = $pdo->prepare("
+    SELECT o.*, u.nama_lengkap 
+    FROM orders o 
+    LEFT JOIN users u ON o.id_user = u.id_user 
+    ORDER BY o.id_order DESC LIMIT 5
+");
+$stmt_latest_orders->execute();
+$pesanan_terbaru = $stmt_latest_orders->fetchAll(PDO::FETCH_ASSOC);
+
 include '../includes/header.php';
 include '../includes/sidebar.php';
 ?>
 
-<!-- Load Chart.js CDN -->
+<!-- Import Chart.js & Plugin Gradient -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<!-- WRAPPER UTAMA -->
-<div style="flex-grow: 1; display: flex; flex-direction: column; min-height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: #06080c; overflow-y: auto;">
+<div class="dashboard-main-wrapper">
 
-    <!-- AREA ISI KONTEN -->
-    <div style="padding: 20px 30px; display: flex; flex-direction: column; gap: 20px;">
+    <div style="padding: 25px 30px; display: flex; flex-direction: column; gap: 25px;">
         
-        <!-- HEADER DASHBOARD ADMIN -->
-        <div style="display: flex; justify-content: space-between; align-items: center;">
+        <!-- HEADER DASHBOARD -->
+        <div class="dash-card header-banner">
             <div>
-                <h1 style="color: #ffffff; font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 900; margin: 0; letter-spacing: 1px; text-shadow: 0 0 12px rgba(0, 242, 254, 0.25);">
-                    COMMAND CENTER CENTRAL
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+                    <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 10px #10b981; display: inline-block;"></span>
+                    <span style="color: #10b981; font-family: 'Orbitron', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 1px;">SYSTEM ONLINE</span>
+                </div>
+                <h1 class="dash-title">
+                    ADMIN CONTROL CENTER
                 </h1>
-                <p style="color: #64748b; font-size: 0.8rem; margin-top: 4px; font-family: 'Inter', sans-serif; margin-bottom: 0;">
-                    Hak akses level tinggi aktif. Selamat bekerja, <span style="color: #00f2fe; font-weight: 600;"><?= htmlspecialchars($_SESSION['nama'] ?? 'Administrator'); ?></span>.
+                <p class="dash-sub">
+                    Selamat datang kembali, <span class="accent-text"><?= htmlspecialchars($_SESSION['nama_lengkap'] ?? ($_SESSION['nama'] ?? 'Administrator')); ?></span>. Sesi terminal aktif.
                 </p>
             </div>
-            <!-- Penunjuk Waktu Sektor -->
-            <div style="background: rgba(15, 23, 42, 0.5); padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.1); text-align: right;">
-                <span style="color: #475569; font-size: 0.6rem; display: block; font-family: 'Orbitron', sans-serif; font-weight: 700;">SYSTEM OPERATIONAL</span>
-                <span style="color: #38bdf8; font-size: 0.85rem; font-weight: 800; font-family: 'Orbitron', sans-serif;"><?= date('H:i'); ?> UTC+7</span>
+
+            <!-- WIDGET JAM, HARI, DAN TANGGAL -->
+            <div class="clock-widget">
+                <div id="live-date" class="clock-date">
+                    --
+                </div>
+                <div id="live-clock" class="clock-time">
+                    00:00:00
+                </div>
             </div>
         </div>
 
-        <!-- KARTU RINGKASAN DATA (STATS CARDS) -->
+        <!-- CARDS STATISTIK (4 GRID) -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px;">
             
-            <!-- Stat 1: Pendapatan Total Real-Time -->
-            <div class="stat-card" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(11, 15, 25, 0.5) 100%); padding: 18px 22px; border-radius: 14px; border: 1px solid rgba(0, 242, 254, 0.08); position: relative; transition: all 0.3s ease;">
+            <!-- Stat 1: Total Pendapatan -->
+            <div class="stat-card">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
-                        <span style="color: #475569; font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; display: block; margin-bottom: 4px; font-family: 'Orbitron', sans-serif;">TOTAL PENDAPATAN</span>
-                        <span style="color: #00f2fe; font-size: 1.4rem; font-weight: 800; font-family: 'Orbitron', sans-serif;">Rp <?= number_format($total_pendapatan, 0, ',', '.'); ?></span>
+                        <span class="stat-label">TOTAL PENDAPATAN</span>
+                        <span class="stat-value" style="font-size: 1.3rem;">Rp <?= number_format($total_pendapatan, 0, ',', '.'); ?></span>
                     </div>
-                    <div style="width: 40px; height: 40px; background: rgba(0, 242, 254, 0.04); border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(0, 242, 254, 0.15);">
-                        <span style="font-size: 1.1rem;">💰</span>
-                    </div>
-                </div>
-                <div style="color: #64748b; font-size: 0.65rem; margin-top: 12px; font-family: 'Inter', sans-serif;">
-                    Kombinasi Transaksi Online & Kasir
-                </div>
-            </div>
-
-            <!-- Stat 2: Antrean Validasi Pesanan Online -->
-            <div class="stat-card" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(11, 15, 25, 0.5) 100%); padding: 18px 22px; border-radius: 14px; border: 1px solid rgba(157, 78, 221, 0.08); position: relative; transition: all 0.3s ease;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <span style="color: #475569; font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; display: block; margin-bottom: 4px; font-family: 'Orbitron', sans-serif;">VALIDASI PESANAN</span>
-                        <span style="color: #ffffff; font-size: 1.6rem; font-weight: 800; font-family: 'Orbitron', sans-serif;"><?= $total_pending; ?> <span style="font-size: 0.8rem; color: #ef4444; font-family: 'Inter', sans-serif; font-weight: 700;">Pending</span></span>
-                    </div>
-                    <div style="width: 40px; height: 40px; background: rgba(157, 78, 221, 0.04); border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(157, 78, 221, 0.15);">
-                        <span style="font-size: 1.1rem;">⏳</span>
+                    <div class="stat-icon-box green-icon">
+                        <span style="font-size: 1.3rem;">💰</span>
                     </div>
                 </div>
-                <a href="manajemen_pesanan.php" style="color: #9d4edd;" class="card-action-link pink-action">
-                    Periksa Bukti Bayar Online <span>→</span>
+                <a href="laporan.php" class="stat-link green-link">
+                    Laporan Keuangan <span>→</span>
                 </a>
             </div>
 
-            <!-- Stat 3: Total Stok Hardware -->
-            <div class="stat-card" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(11, 15, 25, 0.5) 100%); padding: 18px 22px; border-radius: 14px; border: 1px solid rgba(16, 185, 129, 0.08); position: relative; transition: all 0.3s ease;">
+            <!-- Stat 2: Pesanan Diproses -->
+            <div class="stat-card">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
-                        <span style="color: #475569; font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; display: block; margin-bottom: 4px; font-family: 'Orbitron', sans-serif;">TOTAL STOK HARDWARE</span>
-                        <span style="color: #ffffff; font-size: 1.6rem; font-weight: 800; font-family: 'Orbitron', sans-serif;"><?= $total_stok; ?> <span style="font-size: 0.8rem; color: #10b981; font-family: 'Inter', sans-serif; font-weight: 500;">Unit</span></span>
+                        <span class="stat-label">PESANAN DIPROSES</span>
+                        <span class="stat-value"><?= $pesanan_pending; ?> <span class="stat-unit">Order</span></span>
                     </div>
-                    <div style="width: 40px; height: 40px; background: rgba(16, 185, 129, 0.04); border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(16, 185, 129, 0.15);">
-                        <span style="font-size: 1.1rem;">📦</span>
+                    <div class="stat-icon-box purple-icon">
+                        <span style="font-size: 1.3rem;">⚡</span>
                     </div>
                 </div>
-                <a href="manajemen_produk.php" style="color: #10b981;" class="card-action-link green-action">
-                    Kelola Database CRUD Komponen <span>→</span>
+                <a href="kelola_pesanan.php" class="stat-link purple-link">
+                    Kelola Transaksi <span>→</span>
                 </a>
             </div>
 
-            <!-- Stat 4: User Clients -->
-            <div class="stat-card" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.05) 0%, rgba(11, 15, 25, 0.5) 100%); padding: 18px 22px; border-radius: 14px; border: 1px solid rgba(56, 189, 248, 0.15); position: relative; transition: all 0.3s ease;">
+            <!-- Stat 3: Total Produk -->
+            <div class="stat-card">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
-                        <span style="color: #475569; font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; display: block; margin-bottom: 4px; font-family: 'Orbitron', sans-serif;">USER CLIENTS</span>
-                        <span style="color: #ffffff; font-size: 1.6rem; font-weight: 800; font-family: 'Orbitron', sans-serif;"><?= $total_user; ?> <span style="font-size: 0.8rem; color: #38bdf8; font-family: 'Inter', sans-serif; font-weight: 500;">Akun</span></span>
+                        <span class="stat-label">TOTAL HARDWARE</span>
+                        <span class="stat-value"><?= $total_produk; ?> <span class="stat-unit">Item</span></span>
                     </div>
-                    <div style="width: 40px; height: 40px; background: rgba(56, 189, 248, 0.04); border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(56, 189, 248, 0.3);">
-                        <span style="font-size: 1.1rem;">👥</span>
+                    <div class="stat-icon-box cyan-icon">
+                        <span style="font-size: 1.3rem;">🖥️</span>
                     </div>
                 </div>
-                <div style="color: #64748b; font-size: 0.65rem; margin-top: 12px; font-family: 'Inter', sans-serif;">
-                    Jumlah pelanggan terintegrasi sistem
-                </div>
+                <a href="kelola_produk.php" class="stat-link cyan-link">
+                    Kelola Stok <span>→</span>
+                </a>
             </div>
+
+            <!-- Stat 4: Total Pelanggan -->
+            <div class="stat-card stat-yellow-card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span class="stat-label">TOTAL PELANGGAN</span>
+                        <span class="stat-value"><?= $total_pelanggan; ?> <span class="stat-unit">User</span></span>
+                    </div>
+                    <div class="stat-icon-box yellow-icon">
+                        <span style="font-size: 1.3rem;">👥</span>
+                    </div>
+                </div>
+                <a href="kelola_user.php" class="stat-link yellow-link">
+                    Data User <span>→</span>
+                </a>
+            </div>
+
         </div>
 
-        <!-- MIDDLE SECTION: WIDGET GRAFIK OMSET & QUICK ACTIONS -->
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; min-height: 280px;">
+        <!-- SEKSI GRAFIK INTERAKTIF ANALITIK -->
+        <div class="chart-grid-container">
             
-            <!-- GRAFIK LAPORAN OMSET BULANAN -->
-            <div style="background: rgba(11, 15, 25, 0.4); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.04); padding: 20px; display: flex; flex-direction: column; backdrop-filter: blur(10px);">
-                <h2 style="color: #f1f5f9; font-size: 1.05rem; font-weight: 800; margin: 0 0 15px 0; font-family: 'Inter', sans-serif;">
-                    <span style="color: #38bdf8; text-shadow: 0 0 10px #38bdf8;">📊</span> Grafik Omset Penjualan Bulanan (<?= $tahun_ini; ?>)
-                </h2>
-                <div style="flex-grow: 1; position: relative; height: 200px;">
-                    <canvas id="omsetChart"></canvas>
+            <!-- Grafik 1: Bar Chart Tren Pendapatan -->
+            <div class="dash-card chart-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div>
+                        <h3 class="section-heading">
+                            📊 TREN PENDAPATAN TRANSAKSI
+                        </h3>
+                        <span class="section-subtext">Riwayat pemasukan dari transaksi yang telah selesai</span>
+                    </div>
+                    <span class="badge-realtime">REAL-TIME</span>
+                </div>
+                <div style="height: 230px; width: 100%;">
+                    <canvas id="barSpendChart"></canvas>
                 </div>
             </div>
 
-            <!-- QUICK ACTIONS BAR -->
-            <div style="background: rgba(11, 15, 25, 0.4); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.04); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; backdrop-filter: blur(10px);">
+            <!-- Grafik 2: Donut Chart Status Pesanan -->
+            <div class="dash-card chart-box">
+                <div style="margin-bottom: 10px;">
+                    <h3 class="section-heading">
+                        🍩 STATUS PESANAN GLOBAL
+                    </h3>
+                    <span class="section-subtext">Distribusi seluruh transaksi di sistem</span>
+                </div>
+                <div style="height: 190px; width: 100%; position: relative; display: flex; justify-content: center; align-items: center;">
+                    <canvas id="donutStatusChart"></canvas>
+                </div>
+                <div style="text-align: center; margin-top: 8px;">
+                    <span class="section-subtext">Total Catatan: <strong class="text-main-color"><?= array_sum($donut_data); ?> Transaksi</strong></span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SEKSI PESANAN TERBARU (TABEL RINGKASAN ADMIN) -->
+        <div class="dash-card" style="padding: 22px;">
+            
+            <div class="katalog-header">
                 <div>
-                    <h2 style="color: #f1f5f9; font-size: 1.05rem; font-weight: 800; margin: 0 0 8px 0; font-family: 'Inter', sans-serif;">
-                        <span style="color: #00f2fe;">⚙️</span> Quick Actions
+                    <h2 class="section-heading" style="font-size: 1rem;">
+                        <span class="accent-text">✦</span> PESANAN TERBARU
                     </h2>
-                    <p style="color: #64748b; font-size: 0.75rem; margin: 0 0 15px 0; font-family: 'Inter', sans-serif;">Akses cepat fitur operasional utama.</p>
+                    <span class="section-subtext">Transaksi masuk yang perlu ditinjau</span>
                 </div>
-                
-                <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <a href="kasir_offline.php" style="background: #38bdf8; color: #06080c; text-decoration: none; font-size: 0.75rem; font-weight: 800; padding: 12px; border-radius: 8px; text-align: center; font-family: 'Orbitron', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        <span>🖥️</span> BUKA TERMINAL KASIR
-                    </a>
-                    <a href="pembelian_supplier.php" style="background: rgba(157, 78, 221, 0.1); color: #9d4edd; border: 1px solid rgba(157, 78, 221, 0.3); text-decoration: none; font-size: 0.75rem; font-weight: 800; padding: 12px; border-radius: 8px; text-align: center; font-family: 'Orbitron', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        <span>📦</span> RESTOCK SUPPLIER
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- AREA UTAMA: LOG TRANSAKSI TERBARU -->
-        <div style="background: rgba(11, 15, 25, 0.4); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.04); padding: 20px; display: flex; flex-direction: column; backdrop-filter: blur(10px);">
-            
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 12px;">
-                <h2 style="color: #f1f5f9; font-size: 1.05rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 10px; font-family: 'Inter', sans-serif;">
-                    <span style="color: #00f2fe; text-shadow: 0 0 10px #00f2fe;">✦</span> Arus Penjualan Terkini (Real-Time)
-                </h2>
-                <div style="display: flex; gap: 10px;">
-                    <a href="riwayat_kasir.php" style="background: rgba(255,255,255,0.03); color: #64748b; border: 1px solid rgba(255,255,255,0.05); font-size: 0.7rem; font-weight: 700; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-family: 'Orbitron', sans-serif;">Log Kasir</a>
-                    <a href="riwayat_pembelian_supplier.php" style="background: rgba(255,255,255,0.03); color: #64748b; border: 1px solid rgba(255,255,255,0.05); font-size: 0.7rem; font-weight: 700; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-family: 'Orbitron', sans-serif;">Log Supplier</a>
-                </div>
+                <a href="kelola_pesanan.php" class="explore-link">
+                    LIHAT SEMUA →
+                </a>
             </div>
 
-            <!-- TABEL PEMANTAUAN LOG SYSTEM -->
-            <div style="overflow-x: auto; margin-top: 15px;" class="admin-table-container">
-                <table style="width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 0.85rem; text-align: left;">
+            <div style="overflow-x: auto; margin-top: 15px;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-family: 'Inter', sans-serif; font-size: 0.82rem; color: var(--text-main, #f1f5f9);">
                     <thead>
-                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #475569; letter-spacing: 0.5px;">
-                            <th style="padding: 10px;">INVOICE / ID</th>
+                        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: #38bdf8;">
+                            <th style="padding: 10px;">NOTA</th>
                             <th style="padding: 10px;">PELANGGAN</th>
-                            <th style="padding: 10px;">METODE</th>
-                            <th style="padding: 10px;">TOTAL BIAYA</th>
-                            <th style="padding: 10px;">STATUS MAINFRAME</th>
+                            <th style="padding: 10px;">TANGGAL</th>
+                            <th style="padding: 10px;">TOTAL</th>
+                            <th style="padding: 10px;">STATUS</th>
                         </tr>
                     </thead>
-                    <tbody style="color: #e2e8f0;">
-                        <?php if (count($logs) > 0): ?>
-                            <?php foreach ($logs as $row): ?>
-                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.02);" class="table-row-hover">
-                                    <td style="padding: 12px 10px; font-weight: 700; color: #38bdf8; font-family: 'Orbitron', sans-serif;"><?= $row['nota_transaksi']; ?></td>
-                                    <td style="padding: 12px 10px;"><?= htmlspecialchars($row['nama_lengkap'] ?? 'Walk-in Customer'); ?></td>
+                    <tbody>
+                        <?php if (!empty($pesanan_terbaru)): ?>
+                            <?php foreach ($pesanan_terbaru as $order): ?>
+                                <?php 
+                                    // Penyesuaian Warna Badge Sesuai Status & Simbol Kecil
+                                    $status = $order['status_pesanan'];
+                                    switch ($status) {
+                                        case 'Selesai':
+                                            $badge_class = 'status-selesai';
+                                            $icon = '✓';
+                                            break;
+                                        case 'Verifikasi Pembayaran':
+                                        case 'Verifikasi':
+                                        case 'Menunggu Verifikasi':
+                                            $badge_class = 'status-verifikasi';
+                                            $icon = '💳';
+                                            break;
+                                        case 'Menunggu Teknisi':
+                                        case 'Menunggu Konfirmasi Teknisi':
+                                            $badge_class = 'status-teknisi';
+                                            $icon = '👨‍🔧';
+                                            break;
+                                        case 'Diproses':
+                                            $badge_class = 'status-diproses';
+                                            $icon = '⚙️';
+                                            break;
+                                        case 'Merakit':
+                                        case 'Sedang Dirakit':
+                                            $badge_class = 'status-merakit';
+                                            $icon = '🔧';
+                                            break;
+                                        case 'Dibatalkan':
+                                            $badge_class = 'status-dibatalkan';
+                                            $icon = '✕';
+                                            break;
+                                        default:
+                                            $badge_class = 'status-diproses';
+                                            $icon = 'ℹ️';
+                                            break;
+                                    }
+                                ?>
+                                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.04);">
+                                    <td style="padding: 12px 10px; font-weight: 700; font-family: 'Orbitron', sans-serif;"><?= htmlspecialchars($order['nota_transaksi'] ?? '#'.$order['id_order']); ?></td>
+                                    <td style="padding: 12px 10px;"><?= htmlspecialchars($order['nama_lengkap'] ?? 'Pelanggan'); ?></td>
+                                    <td style="padding: 12px 10px;"><?= date('d/m/Y H:i', strtotime($order['tanggal_transaksi'])); ?></td>
+                                    <td style="padding: 12px 10px; font-weight: 700; color: #00f2fe;">Rp <?= number_format($order['total_bayar'], 0, ',', '.'); ?></td>
                                     <td style="padding: 12px 10px;">
-                                        <?php if ($row['tipe_penjualan'] == 'Online'): ?>
-                                            <span style="background: rgba(0,242,254,0.05); color: #00f2fe; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold;">Online</span>
-                                        <?php else: ?>
-                                            <span style="background: rgba(56,189,248,0.1); color: #38bdf8; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold;">Offline (Kasir)</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td style="padding: 12px 10px; font-weight: 600;">Rp <?= number_format($row['total_bayar'], 0, ',', '.'); ?></td>
-                                    <td style="padding: 12px 10px;">
-                                        <?php 
-                                        if ($row['status_pesanan'] == 'Verifikasi Pembayaran') {
-                                            echo '<span style="color: #ef4444; font-weight: 700; font-size: 0.75rem; font-family: \'Orbitron\', sans-serif;">⚠️ Menunggu Validasi</span>';
-                                        } elseif (in_array($row['status_pesanan'], ['Diproses', 'Dikirim', 'Diterima'])) {
-                                            echo '<span style="color: #fbbf24; font-weight: 700; font-size: 0.75rem; font-family: \'Orbitron\', sans-serif;">⚡ ' . $row['status_pesanan'] . '</span>';
-                                        } else {
-                                            echo '<span style="color: #10b981; font-weight: 700; font-size: 0.75rem; font-family: \'Orbitron\', sans-serif;">✅ Selesai</span>';
-                                        }
-                                        ?>
+                                        <span class="status-badge <?= $badge_class; ?>">
+                                            <span style="font-size: 0.75rem; vertical-align: middle;"><?= $icon; ?></span> <?= htmlspecialchars($status); ?>
+                                        </span>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="5" style="padding: 20px; text-align: center; color: #64748b;">Belum ada data penjualan masuk.</td>
+                                <td colspan="5" style="padding: 15px; text-align: center; color: var(--text-muted, #64748b);">Belum ada transaksi masuk.</td>
                             </tr>
                         <?php endif; ?>
                     </tbody>
                 </table>
             </div>
+
         </div>
-        
+
     </div>
 
     <!-- FOOTER -->
@@ -277,63 +312,483 @@ include '../includes/sidebar.php';
 </div>
 
 <style>
-    .admin-table-container::-webkit-scrollbar { width: 5px; height: 5px; }
-    .admin-table-container::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.01); }
-    .admin-table-container::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.1); border-radius: 10px; }
-    .admin-table-container::-webkit-scrollbar-thumb:hover { background: rgba(0, 242, 254, 0.3); }
-
-    .stat-card:hover { transform: translateY(-2px); border-color: rgba(0, 242, 254, 0.2) !important; }
-    .table-row-hover:hover { background: rgba(255, 255, 255, 0.01); }
-
-    .card-action-link {
-        text-decoration: none; font-size: 0.7rem; font-weight: 700; display: inline-flex; 
-        align-items: center; margin-top: 12px; gap: 4px; font-family: 'Inter', sans-serif; transition: all 0.2s ease;
+    /* STYLING DASAR & VARIAN KARTU DASHBOARD */
+    .dashboard-main-wrapper {
+        flex-grow: 1; 
+        display: flex; 
+        flex-direction: column; 
+        min-height: calc(100vh - 70px); 
+        justify-content: space-between; 
+        box-sizing: border-box; 
+        background: var(--bg-body, #06080c); 
+        overflow-y: auto;
+        transition: background-color 0.3s ease;
     }
-    .card-action-link:hover { gap: 7px; opacity: 0.8; }
+
+    .dash-card {
+        background: rgba(11, 15, 25, 0.6);
+        border-radius: 16px;
+        border: 1px solid var(--border-color, rgba(0, 242, 254, 0.1));
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+
+    body.light-mode .dash-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    .header-banner {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        flex-wrap: wrap; 
+        gap: 15px; 
+        padding: 20px 25px;
+    }
+
+    .dash-title {
+        color: var(--text-main, #ffffff); 
+        font-family: 'Orbitron', sans-serif; 
+        font-size: 1.8rem; 
+        font-weight: 900; 
+        margin: 0; 
+        letter-spacing: 1px; 
+        text-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+    }
+
+    body.light-mode .dash-title {
+        color: #0f172a !important;
+        text-shadow: none !important;
+    }
+
+    .dash-sub {
+        color: var(--text-muted, #64748b); 
+        font-size: 0.85rem; 
+        margin-top: 4px; 
+        font-family: 'Inter', sans-serif; 
+        margin-bottom: 0;
+    }
+
+    body.light-mode .dash-sub {
+        color: #475569 !important;
+    }
+
+    .accent-text {
+        color: var(--cyan-accent, #00f2fe);
+        font-weight: 600;
+    }
+
+    body.light-mode .accent-text {
+        color: #0284c7 !important;
+    }
+
+    /* WIDGET JAM */
+    .clock-widget {
+        background: rgba(15, 23, 42, 0.8); 
+        padding: 10px 18px; 
+        border-radius: 12px; 
+        border: 1px solid rgba(0, 242, 254, 0.25); 
+        text-align: right; 
+        box-shadow: 0 0 15px rgba(0, 242, 254, 0.05);
+    }
+
+    body.light-mode .clock-widget {
+        background: #f1f5f9 !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+    }
+
+    .clock-date {
+        color: #38bdf8; 
+        font-size: 0.7rem; 
+        font-family: 'Orbitron', sans-serif; 
+        font-weight: 700; 
+        letter-spacing: 1px; 
+        text-transform: uppercase;
+    }
+
+    body.light-mode .clock-date {
+        color: #0284c7 !important;
+    }
+
+    .clock-time {
+        color: #00f2fe; 
+        font-size: 1.3rem; 
+        font-weight: 900; 
+        font-family: 'Orbitron', sans-serif; 
+        text-shadow: 0 0 10px rgba(0, 242, 254, 0.4); 
+        margin-top: 2px;
+    }
+
+    body.light-mode .clock-time {
+        color: #0369a1 !important;
+        text-shadow: none !important;
+    }
+
+    /* STAT CARDS */
+    .stat-card {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(11, 15, 25, 0.6) 100%); 
+        padding: 20px; 
+        border-radius: 14px; 
+        border: 1px solid var(--border-color, rgba(0, 242, 254, 0.15)); 
+        transition: all 0.3s ease;
+    }
+
+    body.light-mode .stat-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03) !important;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0, 242, 254, 0.1);
+    }
+
+    .stat-label {
+        color: var(--text-muted, #64748b); 
+        font-size: 0.65rem; 
+        font-weight: 800; 
+        letter-spacing: 1px; 
+        display: block; 
+        margin-bottom: 6px; 
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    body.light-mode .stat-label {
+        color: #475569 !important;
+    }
+
+    .stat-value {
+        color: var(--text-main, #ffffff); 
+        font-size: 1.8rem; 
+        font-weight: 900; 
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    body.light-mode .stat-value {
+        color: #0f172a !important;
+    }
+
+    .stat-unit {
+        font-size: 0.8rem; 
+        color: var(--text-muted, #64748b); 
+        font-family: 'Inter', sans-serif;
+    }
+
+    body.light-mode .stat-unit {
+        color: #64748b !important;
+    }
+
+    .stat-icon-box {
+        width: 48px; 
+        height: 48px; 
+        border-radius: 12px; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center;
+    }
+
+    .cyan-icon { background: rgba(0, 242, 254, 0.05); border: 1px solid rgba(0, 242, 254, 0.2); }
+    .purple-icon { background: rgba(157, 78, 221, 0.05); border: 1px solid rgba(157, 78, 221, 0.2); }
+    .green-icon { background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .yellow-icon { background: rgba(234, 179, 8, 0.05); border: 1px solid rgba(234, 179, 8, 0.2); }
+
+    body.light-mode .cyan-icon { background: #e0f2fe !important; border-color: #7dd3fc !important; }
+    body.light-mode .purple-icon { background: #f3e8ff !important; border-color: #d8b4fe !important; }
+    body.light-mode .green-icon { background: #dcfce7 !important; border-color: #86efac !important; }
+    body.light-mode .yellow-icon { background: #fef9c3 !important; border-color: #fde047 !important; }
+
+    .stat-link {
+        text-decoration: none; 
+        font-size: 0.75rem; 
+        font-weight: 700; 
+        display: inline-flex; 
+        align-items: center; 
+        margin-top: 14px; 
+        gap: 6px; 
+        font-family: 'Inter', sans-serif;
+    }
+
+    .cyan-link { color: #00f2fe; }
+    .purple-link { color: #9d4edd; }
+    .green-link { color: #10b981; }
+    .yellow-link { color: #eab308; }
+
+    body.light-mode .cyan-link { color: #0284c7 !important; }
+    body.light-mode .purple-link { color: #7e22ce !important; }
+    body.light-mode .green-link { color: #15803d !important; }
+    body.light-mode .yellow-link { color: #a16207 !important; }
+
+    /* GRAFIK & TABEL */
+    .chart-grid-container {
+        display: grid; 
+        grid-template-columns: 2fr 1fr; 
+        gap: 20px; 
+        align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+        .chart-grid-container { grid-template-columns: 1fr; }
+    }
+
+    .chart-box {
+        padding: 22px; 
+        display: flex; 
+        flex-direction: column; 
+        justify-content: space-between;
+    }
+
+    .section-heading {
+        color: var(--text-main, #f1f5f9); 
+        font-size: 0.95rem; 
+        font-family: 'Orbitron', sans-serif; 
+        font-weight: 700; 
+        margin: 0;
+    }
+
+    body.light-mode .section-heading {
+        color: #0f172a !important;
+    }
+
+    .section-subtext {
+        color: var(--text-muted, #64748b); 
+        font-size: 0.72rem; 
+        font-family: 'Inter', sans-serif;
+    }
+
+    body.light-mode .section-subtext {
+        color: #475569 !important;
+    }
+
+    .text-main-color {
+        color: var(--text-main, #f1f5f9);
+    }
+
+    body.light-mode .text-main-color {
+        color: #0f172a !important;
+    }
+
+    .badge-realtime {
+        background: rgba(0, 242, 254, 0.1); 
+        color: #00f2fe; 
+        font-size: 0.65rem; 
+        font-family: 'Orbitron', sans-serif; 
+        padding: 4px 10px; 
+        border-radius: 20px; 
+        border: 1px solid rgba(0,242,254,0.2);
+    }
+
+    body.light-mode .badge-realtime {
+        background: #e0f2fe !important;
+        color: #0284c7 !important;
+        border-color: #38bdf8 !important;
+    }
+
+    .katalog-header {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.05)); 
+        padding-bottom: 15px;
+    }
+
+    .explore-link {
+        color: #38bdf8; 
+        text-decoration: none; 
+        font-size: 0.8rem; 
+        font-weight: 700; 
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    body.light-mode .explore-link {
+        color: #0284c7 !important;
+    }
+
+    /* BADGE STATUS CUSTOM */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px; 
+        border-radius: 6px; 
+        font-size: 0.7rem; 
+        font-weight: 700; 
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Selesai (#10b981 - Hijau) */
+    .status-selesai {
+        background: rgba(16, 185, 129, 0.12);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* Verifikasi Pembayaran (#eab308 - Kuning) */
+    .status-verifikasi {
+        background: rgba(234, 179, 8, 0.12);
+        color: #eab308;
+        border: 1px solid rgba(234, 179, 8, 0.3);
+    }
+
+    /* Menunggu Teknisi (#00f2fe - Cyan / Biru Neon) */
+    .status-teknisi {
+        background: rgba(0, 242, 254, 0.12);
+        color: #00f2fe;
+        border: 1px solid rgba(0, 242, 254, 0.35);
+        box-shadow: 0 0 8px rgba(0, 242, 254, 0.15);
+    }
+
+    /* Diproses (#0284c7 - Biru) */
+    .status-diproses {
+        background: rgba(2, 132, 199, 0.12);
+        color: #38bdf8;
+        border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* Merakit (#9d4edd - Ungu) */
+    .status-merakit {
+        background: rgba(157, 78, 221, 0.12);
+        color: #9d4edd;
+        border: 1px solid rgba(157, 78, 221, 0.3);
+    }
+
+    /* Dibatalkan (#ef4444 - Merah) */
+    .status-dibatalkan {
+        background: rgba(239, 68, 68, 0.12);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
 </style>
 
-<!-- RENDER GRAPH SCRIPT -->
+<!-- SCRIPT REALTIME CLOCK & CHART.JS ADAPTIF TEMA -->
 <script>
-    const ctx = document.getElementById('omsetChart').getContext('2d');
-    const omset_data = <?= $json_omset; ?>;
-    
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
-            datasets: [{
-                label: 'Omset Penjualan (Rp)',
-                data: omset_data,
-                borderColor: '#00f2fe',
-                backgroundColor: 'rgba(0, 242, 254, 0.05)',
-                borderWidth: 2,
-                pointBackgroundColor: '#38bdf8',
-                tension: 0.3,
-                fill: true
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false }
+    document.addEventListener("DOMContentLoaded", function () {
+        // --- LIVE CLOCK & DATE SCRIPT ---
+        function updateClock() {
+            const now = new Date();
+            
+            // Format Hari dan Tanggal
+            const optionsDate = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+            const formattedDate = now.toLocaleDateString('id-ID', optionsDate);
+            
+            // Format Jam (HH:MM:SS)
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const formattedTime = `${hours}:${minutes}:${seconds} WIB`;
+
+            const elDate = document.getElementById('live-date');
+            const elClock = document.getElementById('live-clock');
+            if (elDate) elDate.textContent = formattedDate;
+            if (elClock) elClock.textContent = formattedTime;
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // Menentukan Warna Grafik Berdasarkan Tema
+        const isLight = document.body.classList.contains('light-mode');
+        const gridColor = isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.04)';
+        const textColor = isLight ? '#334155' : '#64748b';
+        const legendColor = isLight ? '#0f172a' : '#94a3b8';
+
+        // --- 1. BAR CHART: TREN PENDAPATAN ---
+        const ctxBar = document.getElementById('barSpendChart').getContext('2d');
+        
+        const barGradient = ctxBar.createLinearGradient(0, 0, 0, 200);
+        if (isLight) {
+            barGradient.addColorStop(0, 'rgba(2, 132, 199, 0.85)');
+            barGradient.addColorStop(1, 'rgba(2, 132, 199, 0.1)');
+        } else {
+            barGradient.addColorStop(0, 'rgba(0, 242, 254, 0.8)');
+            barGradient.addColorStop(1, 'rgba(0, 242, 254, 0.05)');
+        }
+
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: <?= json_encode($bar_labels); ?>,
+                datasets: [{
+                    label: 'Pendapatan (Rp)',
+                    data: <?= json_encode($bar_data); ?>,
+                    backgroundColor: barGradient,
+                    borderColor: isLight ? '#0284c7' : '#00f2fe',
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                    hoverBackgroundColor: isLight ? '#0369a1' : '#38bdf8'
+                }]
             },
-            scales: {
-                x: {
-                    grid: { color: 'rgba(255, 255, 255, 0.03)' },
-                    ticks: { color: '#64748b', font: { family: 'Orbitron', size: 9 } }
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ' Total: Rp ' + context.parsed.y.toLocaleString('id-ID');
+                            }
+                        }
+                    }
                 },
-                y: {
-                    grid: { color: 'rgba(255, 255, 255, 0.03)' },
-                    ticks: { 
-                        color: '#64748b', 
-                        font: { family: 'Inter', size: 9 },
-                        callback: function(value) {
-                            return 'Rp ' + value.toLocaleString('id-ID');
+                scales: {
+                    y: {
+                        grid: { color: gridColor },
+                        ticks: { 
+                            color: textColor, 
+                            font: { family: 'Orbitron', size: 8 },
+                            callback: function(value) {
+                                return 'Rp ' + (value / 1000).toLocaleString('id-ID') + 'k';
+                            }
+                        }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: textColor, font: { family: 'Inter', size: 9 } }
+                    }
+                }
+            }
+        });
+
+        // --- 2. DONUT CHART: DISTRIBUSI STATUS PESANAN ---
+        const ctxDonut = document.getElementById('donutStatusChart').getContext('2d');
+        new Chart(ctxDonut, {
+            type: 'doughnut',
+            data: {
+                labels: <?= json_encode($donut_labels); ?>,
+                datasets: [{
+                    data: <?= json_encode($donut_data); ?>,
+                    backgroundColor: [
+                        '#10b981', // Selesai
+                        '#eab308', // Verifikasi Pembayaran
+                        '#00f2fe', // Menunggu Teknisi
+                        '#0284c7', // Diproses
+                        '#9d4edd', // Merakit
+                        '#ef4444'  // Dibatalkan
+                    ],
+                    borderWidth: 2,
+                    borderColor: isLight ? '#ffffff' : '#0b0f19'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: legendColor,
+                            font: { family: 'Inter', size: 9 },
+                            boxWidth: 10,
+                            padding: 8
                         }
                     }
                 }
             }
-        }
+        });
     });
 </script>

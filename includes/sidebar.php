@@ -23,7 +23,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             <span style="font-size: 20px; filter: drop-shadow(0 0 5px #00f2fe);">🖥️</span>
         </div>
         <h3 style="color: #ffffff; font-family: 'Orbitron', sans-serif; letter-spacing: 2px; font-weight: 900; font-size: 1.1rem; margin: 0; text-shadow: 0 0 8px rgba(0, 242, 254, 0.2);">INTEGRA TECH</h3>
-        <p style="color: #9d4edd; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; margin-top: 5px; font-weight: 700; letter-spacing: 1px;">TOKO KOMPUTER</p>
+        <p style="color: #9d4edd; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; margin-top: 5px; font-weight: 700; letter-spacing: 1px;">SISTEM MANAJEMEN TOKO KOMPUTER</p>
     </div>
     
     <!-- Navigasi Menu (Hanya area ini yang boleh scroll jika menu penuh) -->
@@ -33,7 +33,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             <li class="nav-item">
                 <a href="dashboard.php" class="nav-link <?= ($current_page == 'dashboard.php') ? 'active-core' : '' ?>">
                     <span class="icon">📊</span>
-                    <span class="text">Dashboard </span>
+                    <span class="text">Dashboard Core</span>
                 </a>
             </li>
 
@@ -88,6 +88,20 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         <span class="text">Data Supplier</span>
                     </a>
                 </li>
+
+                <li class="nav-label">REKAP & UTILITAS</li>
+                <li class="nav-item">
+                    <a href="export_laporan.php" class="nav-link <?= ($current_page == 'export_laporan.php') ? 'active-core' : '' ?>">
+                        <span class="icon">📈</span>
+                        <span class="text">Export Laporan Lengkap</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="backup_db.php" class="nav-link <?= ($current_page == 'backup_db.php') ? 'active-core' : '' ?>">
+                        <span class="icon">💾</span>
+                        <span class="text">Backup Database</span>
+                    </a>
+                </li>
             <?php endif; ?>
 
             <!-- ==================== MENU KHUSUS TEKNISI ==================== -->
@@ -107,9 +121,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 </li>
             <?php endif; ?>
 
-            <!-- ==================== MENU KHUSUS PELANGGAN (UPDATED) ==================== -->
+            <!-- ==================== MENU KHUSUS PELANGGAN ==================== -->
             <?php if ($role === 'Pelanggan') : ?>
-                <li class="nav-label">PRODUK</li>
+                <li class="nav-label">CYBER STATION</li>
                 <li class="nav-item">
                     <a href="katalog.php" class="nav-link <?= ($current_page == 'katalog.php') ? 'active-core' : '' ?>">
                         <span class="icon">🖥️</span>
@@ -123,7 +137,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                     </a>
                 </li>
 
-                <li class="nav-label">TRANSAKSI</li>
+                <li class="nav-label">TRANSACTION & TERMINAL</li>
                 <li class="nav-item">
                     <a href="keranjang.php" class="nav-link <?= ($current_page == 'keranjang.php') ? 'active-core' : '' ?>">
                         <span class="icon">🛒</span>
@@ -131,7 +145,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
                     </a>
                 </li>
                 <li class="nav-item">
-                    <!-- Tetap aktif di riwayat_transaksi.php maupun saat membuka detail_transaksi.php / upload_bukti.php -->
                     <a href="riwayat_transaksi.php" class="nav-link <?= in_array($current_page, ['riwayat_transaksi.php', 'detail_transaksi.php', 'upload_bukti.php']) ? 'active-core' : '' ?>">
                         <span class="icon">📜</span>
                         <span class="text">Riwayat & Status Pesanan</span>
@@ -208,18 +221,24 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
 <script>
 function confirmLogout() {
+    // Memeriksa status Light Mode dari kelas body atau localStorage
+    const isLight = document.body.classList.contains('light-mode') || localStorage.getItem('theme') === 'light';
+
     Swal.fire({
-        title: 'LOGOUT',
-        text: "Putuskan koneksi enkripsi dan keluar dari sistem?",
+        title: 'TERMINAL DISCONNECT',
+        text: "Putuskan koneksi enkripsi dari Core Terminal?",
         icon: 'warning',
+        iconColor: isLight ? '#0284c7' : '#00f2fe',
         showCancelButton: true,
-        confirmButtonColor: '#9d4edd',
-        cancelButtonColor: '#334155',
         confirmButtonText: 'Ya, Putuskan',
         cancelButtonText: 'Batal',
-        background: '#0b0f19',
-        color: '#f1f5f9',
-        backdrop: `rgba(6, 8, 12, 0.85)`
+        
+        /* PENYESUAIAN WARNA POPUP MENGIKUTI TEMA */
+        background: isLight ? '#ffffff' : '#0b0f19',
+        color: isLight ? '#0f172a' : '#f1f5f9',
+        confirmButtonColor: isLight ? '#0284c7' : '#9d4edd',
+        cancelButtonColor: isLight ? '#64748b' : '#334155',
+        backdrop: isLight ? `rgba(15, 23, 42, 0.3)` : `rgba(6, 8, 12, 0.85)`
     }).then((result) => {
         if (result.isConfirmed) {
             window.location.href = "../auth/logout.php";

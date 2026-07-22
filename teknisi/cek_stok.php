@@ -74,52 +74,52 @@ include '../includes/sidebar.php';
 ?>
 
 <!-- WRAPPER UTAMA -->
-<div style="flex-grow: 1; display: flex; flex-direction: column; height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: #07090e; overflow: hidden; font-family: 'Inter', sans-serif;">
+<div style="flex-grow: 1; display: flex; flex-direction: column; height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: var(--bg-body); overflow: hidden; font-family: 'Inter', sans-serif;">
 
     <!-- AREA ISI KONTEN -->
     <div style="padding: 25px 30px 15px 30px; flex-grow: 1; display: flex; flex-direction: column; gap: 20px; overflow-y: auto;">
         
         <!-- TOP DECK: HEADER -->
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-shrink: 0; border-bottom: 1px dashed rgba(0, 242, 254, 0.15); padding-bottom: 15px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-shrink: 0; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
             <div>
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <span style="width: 8px; height: 8px; background: #bd00ff; border-radius: 50%; box-shadow: 0 0 10px #bd00ff;"></span>
-                    <h1 style="color: #ffffff; font-family: 'Orbitron', sans-serif; font-size: 1.7rem; font-weight: 900; margin: 0; letter-spacing: 2px; text-transform: uppercase; background: linear-gradient(to right, #ffffff, #bd00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    <span style="width: 8px; height: 8px; background: var(--purple-accent); border-radius: 50%; box-shadow: 0 0 10px var(--purple-accent);"></span>
+                    <h1 style="color: var(--text-main); font-family: 'Orbitron', sans-serif; font-size: 1.7rem; font-weight: 900; margin: 0; letter-spacing: 2px; text-transform: uppercase;">
                         INVENTORY MONITOR
                     </h1>
                 </div>
-                <p style="color: #627b87; font-size: 0.8rem; margin: 6px 0 0 18px;">
+                <p style="color: var(--text-muted); font-size: 0.8rem; margin: 6px 0 0 18px;">
                     Sistem pemantauan stok komponen hardware & penyesuaian unit opname instan.
                 </p>
             </div>
             
-            <div style="background: rgba(12, 22, 29, 0.6); padding: 6px 14px; border-radius: 8px; border: 1px solid #132735; text-align: right;">
-                <span style="color: #475569; font-size: 0.55rem; display: block; font-family: 'Orbitron', sans-serif; font-weight: 700;">GUDANG UTAMA</span>
-                <span style="color: #00ff66; font-size: 0.75rem; font-weight: 800; font-family: 'Orbitron', sans-serif;">DATABASE SYNCED</span>
+            <div style="background: var(--bg-card); padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border-color); text-align: right; box-shadow: 0 2px 8px var(--shadow-color);">
+                <span style="color: var(--text-muted); font-size: 0.55rem; display: block; font-family: 'Orbitron', sans-serif; font-weight: 700;">GUDANG UTAMA</span>
+                <span style="color: #10b981; font-size: 0.75rem; font-weight: 800; font-family: 'Orbitron', sans-serif;">DATABASE SYNCED</span>
             </div>
         </div>
 
         <!-- NOTIFICATION ALERTS -->
         <?php if ($updateSuccess): ?>
-            <div style="background: rgba(0, 255, 102, 0.1); border: 1px solid rgba(0, 255, 102, 0.3); color: #00ff66; padding: 12px; border-radius: 8px; font-size: 0.85rem; font-family: 'Orbitron', sans-serif;">
+            <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid #10b981; color: #10b981; padding: 12px; border-radius: 8px; font-size: 0.85rem; font-family: 'Orbitron', sans-serif; font-weight: bold;">
                 [✔] STOK ITEM BERHASIL DI-UPDATE DAN DISINKRONISASI KE DATABASE!
             </div>
         <?php endif; ?>
         <?php if ($updateError !== ""): ?>
-            <div style="background: rgba(255, 0, 85, 0.1); border: 1px solid rgba(255, 0, 85, 0.3); color: #ff0055; padding: 12px; border-radius: 8px; font-size: 0.85rem; font-family: 'Orbitron', sans-serif;">
+            <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid #ef4444; color: #ef4444; padding: 12px; border-radius: 8px; font-size: 0.85rem; font-family: 'Orbitron', sans-serif; font-weight: bold;">
                 [✖] ERROR: <?= htmlspecialchars($updateError); ?>
             </div>
         <?php endif; ?>
 
         <!-- FILTER & SEARCH PANEL -->
-        <div style="background: #0c161d; border-radius: 12px; border: 1px solid #132735; padding: 15px; flex-shrink: 0;">
+        <div style="background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); padding: 15px; flex-shrink: 0; box-shadow: 0 4px 15px var(--shadow-color);">
             <form method="GET" action="" style="display: flex; flex-wrap: wrap; gap: 15px; align-items: center;">
                 <div style="flex-grow: 1; min-width: 200px;">
-                    <input type="text" name="search" value="<?= htmlspecialchars($search); ?>" placeholder="Cari nama komponen..." style="width: 100%; background: #07090e; border: 1px solid #132735; padding: 10px 15px; border-radius: 8px; color: #ffffff; font-size: 0.85rem; outline: none; box-sizing: border-box; transition: border-color 0.3s ease;">
+                    <input type="text" name="search" value="<?= htmlspecialchars($search); ?>" placeholder="Cari nama komponen..." style="width: 100%; background: var(--bg-body); border: 1px solid var(--border-color); padding: 10px 15px; border-radius: 8px; color: var(--text-main); font-size: 0.85rem; outline: none; box-sizing: border-box; transition: border-color 0.3s ease;">
                 </div>
                 
                 <div style="min-width: 180px;">
-                    <select name="kategori" style="width: 100%; background: #07090e; border: 1px solid #132735; padding: 10px 15px; border-radius: 8px; color: #ffffff; font-size: 0.85rem; outline: none; box-sizing: border-box; cursor: pointer;">
+                    <select name="kategori" style="width: 100%; background: var(--bg-body); border: 1px solid var(--border-color); padding: 10px 15px; border-radius: 8px; color: var(--text-main); font-size: 0.85rem; outline: none; box-sizing: border-box; cursor: pointer;">
                         <option value="">Semua Kategori</option>
                         <?php foreach ($kategoriList as $kat): ?>
                             <option value="<?= htmlspecialchars($kat); ?>" <?= $filter_kategori === $kat ? 'selected' : ''; ?>>
@@ -130,11 +130,11 @@ include '../includes/sidebar.php';
                 </div>
 
                 <div style="display: flex; gap: 10px;">
-                    <button type="submit" class="btn-cyber-submit" style="background: #00e5ff; color: #07090e; border: none; font-weight: 800; font-family: 'Orbitron', sans-serif; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; letter-spacing: 1px; transition: all 0.3s ease;">
+                    <button type="submit" class="btn-cyber-submit" style="background: var(--cyan-accent); color: #ffffff; border: none; font-weight: 800; font-family: 'Orbitron', sans-serif; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; letter-spacing: 1px; transition: all 0.3s ease;">
                         APPLY FILTER
                     </button>
                     <?php if ($search !== '' || $filter_kategori !== ''): ?>
-                        <a href="cek_stok.php" style="background: rgba(255, 255, 255, 0.05); color: #627b87; border: 1px solid #132735; padding: 10px 15px; border-radius: 8px; text-decoration: none; font-size: 0.8rem; font-family: 'Orbitron', sans-serif; transition: all 0.3s ease; display: inline-flex; align-items: center; justify-content: center;">
+                        <a href="cek_stok.php" style="background: var(--bg-body); color: var(--text-muted); border: 1px solid var(--border-color); padding: 10px 15px; border-radius: 8px; text-decoration: none; font-size: 0.8rem; font-family: 'Orbitron', sans-serif; transition: all 0.3s ease; display: inline-flex; align-items: center; justify-content: center;">
                             RESET
                         </a>
                     <?php endif; ?>
@@ -143,12 +143,12 @@ include '../includes/sidebar.php';
         </div>
 
         <!-- MAIN STOCK TABLE PANEL -->
-        <div style="background: #0c161d; border-radius: 14px; border: 1px solid #132735; padding: 20px; display: flex; flex-direction: column; overflow: hidden; flex-grow: 1; box-shadow: 0 8px 30px rgba(0,0,0,0.4);">
+        <div style="background: var(--bg-card); border-radius: 14px; border: 1px solid var(--border-color); padding: 20px; display: flex; flex-direction: column; overflow: hidden; flex-grow: 1; box-shadow: 0 8px 30px var(--shadow-color);">
             
             <div style="flex-grow: 1; overflow-y: auto;" class="cyber-table-scroll">
                 <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
                     <thead>
-                        <tr style="border-bottom: 1px solid #132735; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #627b87; letter-spacing: 1px;">
+                        <tr style="border-bottom: 1px solid var(--border-color); font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: var(--text-muted); letter-spacing: 1px;">
                             <th style="padding: 12px 10px; width: 80px;">GAMBAR</th>
                             <th style="padding: 12px 10px;">NAMA KOMPONEN</th>
                             <th style="padding: 12px 10px;">KATEGORI</th>
@@ -157,43 +157,43 @@ include '../includes/sidebar.php';
                             <th style="padding: 12px 10px; text-align: center; width: 200px;">AKSI UPDATE</th>
                         </tr>
                     </thead>
-                    <tbody style="color: #e2f1f8;">
+                    <tbody style="color: var(--text-main);">
                         <?php if (count($products) > 0): ?>
                             <?php foreach ($products as $p): 
                                 $isKritis = ($p['stok'] < 3);
-                                $stokColor = $isKritis ? '#ff0055' : '#00ff66';
-                                $stokBg = $isKritis ? 'rgba(255, 0, 85, 0.08)' : 'rgba(0, 255, 102, 0.08)';
-                                $stokBorder = $isKritis ? 'rgba(255, 0, 85, 0.2)' : 'rgba(0, 255, 102, 0.2)';
+                                $stokColor = $isKritis ? '#ef4444' : '#10b981';
+                                $stokBg = $isKritis ? 'rgba(239, 68, 68, 0.12)' : 'rgba(16, 185, 129, 0.12)';
+                                $stokBorder = $isKritis ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)';
                                 
-                                // Deteksi path gambar produk ke folder: assets/image/produk
+                                // Deteksi path gambar produk ke folder: assets/images/produk
                                 $gambarPath = "../assets/images/produk/" . $p['gambar'];
                                 if (empty($p['gambar']) || !file_exists($gambarPath)) {
                                     $gambarPath = "../assets/images/produk/default.png";
                                 }
                             ?>
-                                <tr style="border-bottom: 1px solid rgba(19, 39, 53, 0.4);" class="cyber-tr-hover">
+                                <tr style="border-bottom: 1px solid var(--border-color);" class="cyber-tr-hover">
                                     <!-- Image Column -->
                                     <td style="padding: 10px;">
-                                        <div style="width: 55px; height: 55px; background: #07090e; border: 1px solid #132735; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: inset 0 0 8px rgba(0,0,0,0.6);">
+                                        <div style="width: 55px; height: 55px; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: inset 0 0 8px rgba(0,0,0,0.1);">
                                             <img src="<?= htmlspecialchars($gambarPath); ?>" alt="<?= htmlspecialchars($p['nama_produk']); ?>" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;" class="product-img-zoom">
                                         </div>
                                     </td>
                                     
                                     <!-- Name -->
-                                    <td style="padding: 14px 10px; font-weight: 700; color: #ffffff;">
+                                    <td style="padding: 14px 10px; font-weight: 700; color: var(--text-main);">
                                         <?= htmlspecialchars($p['nama_produk']); ?>
                                         <?php if ($isKritis): ?>
-                                            <span style="display: block; font-size: 0.65rem; color: #ff0055; font-family: 'Orbitron', sans-serif; font-weight: 900; margin-top: 4px; letter-spacing: 0.5px;">⚠️ RE-STOCK REQUIRED</span>
+                                            <span style="display: block; font-size: 0.65rem; color: #ef4444; font-family: 'Orbitron', sans-serif; font-weight: 900; margin-top: 4px; letter-spacing: 0.5px;">⚠️ RE-STOCK REQUIRED</span>
                                         <?php endif; ?>
                                     </td>
                                     
                                     <!-- Category -->
-                                    <td style="padding: 14px 10px; color: #627b87; font-weight: 500; font-family: 'Orbitron', sans-serif; font-size: 0.75rem;">
+                                    <td style="padding: 14px 10px; color: var(--text-muted); font-weight: 600; font-family: 'Orbitron', sans-serif; font-size: 0.75rem;">
                                         <?= htmlspecialchars($p['kategori']); ?>
                                     </td>
                                     
                                     <!-- Price -->
-                                    <td style="padding: 14px 10px; font-weight: 600; color: #e2f1f8; font-family: 'Orbitron', sans-serif;">
+                                    <td style="padding: 14px 10px; font-weight: 600; color: var(--text-main); font-family: 'Orbitron', sans-serif;">
                                         Rp <?= number_format($p['harga_jual'], 0, ',', '.'); ?>
                                     </td>
                                     
@@ -209,8 +209,8 @@ include '../includes/sidebar.php';
                                         <form method="POST" action="" style="display: flex; gap: 8px; justify-content: center; align-items: center; margin: 0;">
                                             <input type="hidden" name="action" value="update_stok">
                                             <input type="hidden" name="id_produk" value="<?= $p['id_produk']; ?>">
-                                            <input type="number" name="stok" value="<?= $p['stok']; ?>" min="0" style="width: 60px; background: #07090e; border: 1px solid #132735; padding: 6px; border-radius: 6px; color: #ffffff; font-family: 'Orbitron', sans-serif; text-align: center; font-size: 0.8rem; outline: none; box-sizing: border-box;">
-                                            <button type="submit" class="btn-cyber-update" style="background: rgba(189, 0, 255, 0.1); color: #bd00ff; border: 1px solid rgba(189, 0, 255, 0.3); padding: 6px 12px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; font-family: 'Orbitron', sans-serif; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.25s ease;">
+                                            <input type="number" name="stok" value="<?= $p['stok']; ?>" min="0" style="width: 60px; background: var(--bg-body); border: 1px solid var(--border-color); padding: 6px; border-radius: 6px; color: var(--text-main); font-family: 'Orbitron', sans-serif; text-align: center; font-size: 0.8rem; outline: none; box-sizing: border-box;">
+                                            <button type="submit" class="btn-cyber-update" style="background: rgba(157, 78, 221, 0.15); color: var(--purple-accent); border: 1px solid var(--purple-accent); padding: 6px 12px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; font-family: 'Orbitron', sans-serif; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.25s ease;">
                                                 SET
                                             </button>
                                         </form>
@@ -219,7 +219,7 @@ include '../includes/sidebar.php';
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="6" style="padding: 50px 20px; text-align: center; color: #627b87; font-family: 'Orbitron', sans-serif; font-size: 0.8rem; letter-spacing: 1px;">
+                                <td colspan="6" style="padding: 50px 20px; text-align: center; color: var(--text-muted); font-family: 'Orbitron', sans-serif; font-size: 0.8rem; letter-spacing: 1px;">
                                     <div style="font-size: 2rem; margin-bottom: 10px;">🔍</div>
                                     [ PRODUK TIDAK DITEMUKAN ]
                                 </td>
@@ -240,37 +240,37 @@ include '../includes/sidebar.php';
 <!-- EMBEDDED STYLES -->
 <style>
     .cyber-table-scroll::-webkit-scrollbar {
-        width: 4px;
+        width: 5px;
     }
     .cyber-table-scroll::-webkit-scrollbar-track {
         background: transparent;
     }
     .cyber-table-scroll::-webkit-scrollbar-thumb {
-        background: #132735;
+        background: var(--border-color);
         border-radius: 4px;
     }
     .cyber-table-scroll::-webkit-scrollbar-thumb:hover {
-        background: #bd00ff;
+        background: var(--purple-accent);
     }
 
     .cyber-tr-hover {
         transition: background 0.2s ease;
     }
     .cyber-tr-hover:hover {
-        background: rgba(19, 39, 53, 0.2);
+        background: var(--bg-hover);
     }
     .cyber-tr-hover:hover .product-img-zoom {
         transform: scale(1.1);
     }
 
     .btn-cyber-submit:hover {
-        background: #ffffff !important;
-        box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+        opacity: 0.9;
+        box-shadow: 0 0 12px var(--shadow-color);
     }
 
     .btn-cyber-update:hover {
-        background: #bd00ff !important;
-        color: #07090e !important;
-        box-shadow: 0 0 10px rgba(189, 0, 255, 0.4);
+        background: var(--purple-accent) !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 10px rgba(157, 78, 221, 0.4);
     }
 </style>

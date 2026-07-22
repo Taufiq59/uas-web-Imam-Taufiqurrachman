@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 15 Jul 2026 pada 04.33
--- Versi server: 10.4.32-MariaDB
--- Versi PHP: 8.2.12
+-- Generation Time: Jul 22, 2026 at 04:58 PM
+-- Server version: 10.4.32-MariaDB
+-- PHP Version: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -24,7 +24,24 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `orders`
+-- Table structure for table `notifications`
+--
+
+CREATE TABLE `notifications` (
+  `id_notification` int(11) NOT NULL,
+  `id_user` int(11) DEFAULT NULL,
+  `target_role` enum('Pelanggan','Teknisi','Admin','Semua') NOT NULL,
+  `judul` varchar(100) NOT NULL,
+  `pesan` text NOT NULL,
+  `link` varchar(255) DEFAULT NULL,
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `orders`
 --
 
 CREATE TABLE `orders` (
@@ -33,36 +50,44 @@ CREATE TABLE `orders` (
   `id_user` int(11) DEFAULT NULL,
   `pakai_teknisi` tinyint(1) NOT NULL DEFAULT 0,
   `tipe_penjualan` enum('Online','Offline') NOT NULL,
+  `metode_pembayaran` varchar(20) DEFAULT 'Transfer Bank',
   `total_bayar` int(11) NOT NULL,
   `biaya_teknisi` int(11) NOT NULL DEFAULT 0,
   `diskon` int(11) NOT NULL DEFAULT 0,
   `pajak` int(11) NOT NULL DEFAULT 0,
   `status_pesanan` enum('Menunggu Harga Teknisi','Verifikasi Pembayaran','Diproses','Merakit (Teknisi)','Dikirim','Diterima','Selesai','Dibatalkan') NOT NULL,
   `bukti_transfer` varchar(255) DEFAULT NULL,
-  `tanggal_transaksi` timestamp NOT NULL DEFAULT current_timestamp()
+  `bukti_kirim` varchar(255) DEFAULT NULL,
+  `komplain_pelanggan` text DEFAULT NULL,
+  `jawaban_admin` text DEFAULT NULL,
+  `tanggal_transaksi` timestamp NOT NULL DEFAULT current_timestamp(),
+  `tanggal_diterima` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data untuk tabel `orders`
+-- Dumping data for table `orders`
 --
 
-INSERT INTO `orders` (`id_order`, `nota_transaksi`, `id_user`, `pakai_teknisi`, `tipe_penjualan`, `total_bayar`, `biaya_teknisi`, `diskon`, `pajak`, `status_pesanan`, `bukti_transfer`, `tanggal_transaksi`) VALUES
-(1, 'OFF-2026071108121333', 1, 0, 'Offline', 7714500, 0, 0, 764500, 'Selesai', NULL, '2026-07-11 06:12:13'),
-(2, 'OFF-2026071119195631', 1, 0, 'Offline', 2553000, 0, 0, 253000, 'Selesai', NULL, '2026-07-11 17:19:56'),
-(3, 'OFF-2026071119200793', 1, 0, 'Offline', 2553000, 0, 0, 253000, 'Selesai', NULL, '2026-07-11 17:20:07'),
-(4, 'OFF-2026071119205653', 1, 0, 'Offline', 4440000, 0, 0, 440000, 'Selesai', NULL, '2026-07-11 17:20:56'),
-(5, 'OFF-2026071119222296', 1, 0, 'Offline', 2331000, 0, 0, 231000, 'Selesai', NULL, '2026-07-11 17:22:22'),
-(6, 'OFF-2026071119233194', 1, 0, 'Offline', 3330000, 0, 0, 330000, 'Selesai', NULL, '2026-07-11 17:23:31'),
-(7, 'OFF-2026071119295096', 1, 0, 'Offline', 39460509, 0, 0, 3910501, 'Selesai', NULL, '2026-07-11 17:29:50'),
-(8, 'OFF-2026071119351842', 1, 0, 'Offline', 12876000, 0, 0, 1276000, 'Selesai', NULL, '2026-07-11 17:35:18'),
-(9, 'ON-2026071416093722', 4, 0, 'Online', 250000, 0, 0, 0, 'Dibatalkan', 'STRUK_9_1784042667.jpg', '2026-07-14 14:09:37'),
-(10, 'ON-2026071416463874', 4, 0, 'Online', 700000, 0, 0, 0, 'Dibatalkan', NULL, '2026-07-14 14:46:38'),
-(11, 'ON-2026071416582168', 4, 0, 'Online', 2100000, 0, 0, 0, 'Dibatalkan', NULL, '2026-07-14 14:58:21');
+INSERT INTO `orders` (`id_order`, `nota_transaksi`, `id_user`, `pakai_teknisi`, `tipe_penjualan`, `metode_pembayaran`, `total_bayar`, `biaya_teknisi`, `diskon`, `pajak`, `status_pesanan`, `bukti_transfer`, `bukti_kirim`, `komplain_pelanggan`, `jawaban_admin`, `tanggal_transaksi`, `tanggal_diterima`) VALUES
+(1, 'OFF-2026071108121333', 1, 0, 'Offline', 'Transfer Bank', 7714500, 0, 0, 764500, 'Selesai', NULL, NULL, NULL, NULL, '2026-07-11 06:12:13', NULL),
+(2, 'OFF-2026071119195631', 1, 0, 'Offline', 'Transfer Bank', 2553000, 0, 0, 253000, 'Selesai', NULL, NULL, NULL, NULL, '2026-07-11 17:19:56', NULL),
+(3, 'OFF-2026071119200793', 1, 0, 'Offline', 'Transfer Bank', 2553000, 0, 0, 253000, 'Selesai', NULL, NULL, NULL, NULL, '2026-07-11 17:20:07', NULL),
+(4, 'OFF-2026071119205653', 1, 0, 'Offline', 'Transfer Bank', 4440000, 0, 0, 440000, 'Selesai', NULL, NULL, NULL, NULL, '2026-07-11 17:20:56', NULL),
+(5, 'OFF-2026071119222296', 1, 0, 'Offline', 'Transfer Bank', 2331000, 0, 0, 231000, 'Selesai', NULL, NULL, NULL, NULL, '2026-07-11 17:22:22', NULL),
+(6, 'OFF-2026071119233194', 1, 0, 'Offline', 'Transfer Bank', 3330000, 0, 0, 330000, 'Selesai', NULL, NULL, NULL, NULL, '2026-07-11 17:23:31', NULL),
+(7, 'OFF-2026071119295096', 1, 0, 'Offline', 'Transfer Bank', 39460509, 0, 0, 3910501, 'Selesai', NULL, NULL, NULL, NULL, '2026-07-11 17:29:50', NULL),
+(8, 'OFF-2026071119351842', 1, 0, 'Offline', 'Transfer Bank', 12876000, 0, 0, 1276000, 'Selesai', NULL, NULL, NULL, NULL, '2026-07-11 17:35:18', NULL),
+(9, 'ON-2026071416093722', 4, 0, 'Online', 'Transfer Bank', 250000, 0, 0, 0, 'Dikirim', 'STRUK_9_1784042667.jpg', 'RES_KIRIM_9_1784532932.jpg', NULL, NULL, '2026-07-14 14:09:37', NULL),
+(10, 'ON-2026071416463874', 4, 0, 'Online', 'Transfer Bank', 700000, 0, 0, 0, 'Dibatalkan', NULL, NULL, NULL, NULL, '2026-07-14 14:46:38', NULL),
+(11, 'ON-2026071416582168', 4, 0, 'Online', 'Transfer Bank', 2100000, 0, 0, 0, 'Dibatalkan', NULL, NULL, NULL, NULL, '2026-07-14 14:58:21', NULL),
+(12, 'ON-2026071508175126', 4, 0, 'Online', 'Transfer Bank', 220000, 0, 0, 0, 'Verifikasi Pembayaran', NULL, NULL, NULL, NULL, '2026-07-15 06:17:51', NULL),
+(13, 'ON-2026071508303433', 4, 0, 'Online', 'Transfer Bank', 800000, 0, 0, 0, 'Verifikasi Pembayaran', NULL, NULL, NULL, NULL, '2026-07-15 06:30:34', NULL),
+(14, 'ON-2026072113255916', 4, 1, 'Online', 'Transfer Bank', 14500000, 0, 0, 0, 'Menunggu Harga Teknisi', NULL, NULL, NULL, NULL, '2026-07-21 11:25:59', NULL);
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `order_details`
+-- Table structure for table `order_details`
 --
 
 CREATE TABLE `order_details` (
@@ -74,7 +99,7 @@ CREATE TABLE `order_details` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data untuk tabel `order_details`
+-- Dumping data for table `order_details`
 --
 
 INSERT INTO `order_details` (`id_detail`, `id_order`, `id_produk`, `jumlah`, `harga_satuan`) VALUES
@@ -97,12 +122,26 @@ INSERT INTO `order_details` (`id_detail`, `id_order`, `id_produk`, `jumlah`, `ha
 (17, 9, 10, 1, 250000),
 (18, 10, 10, 1, 250000),
 (19, 10, 8, 1, 450000),
-(20, 11, 3, 1, 2100000);
+(20, 11, 3, 1, 2100000),
+(21, 12, 13, 1, 220000),
+(22, 13, 8, 1, 450000),
+(23, 13, 11, 1, 350000),
+(24, 14, 8, 1, 450000),
+(25, 14, 11, 1, 350000),
+(26, 14, 3, 1, 2100000),
+(27, 14, 7, 1, 550000),
+(28, 14, 1, 1, 2800000),
+(29, 14, 5, 1, 1750000),
+(30, 14, 6, 1, 650000),
+(31, 14, 10, 1, 250000),
+(32, 14, 13, 1, 220000),
+(33, 14, 14, 1, 580000),
+(34, 14, 9, 1, 4800000);
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `products`
+-- Table structure for table `products`
 --
 
 CREATE TABLE `products` (
@@ -122,7 +161,7 @@ CREATE TABLE `products` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data untuk tabel `products`
+-- Dumping data for table `products`
 --
 
 INSERT INTO `products` (`id_produk`, `nama_produk`, `kategori`, `is_wajib`, `harga_beli`, `harga_jual`, `stok`, `gambar`, `deskripsi`, `socket_cpu`, `tipe_ram`, `wattage`, `form_factor`) VALUES
@@ -144,7 +183,7 @@ INSERT INTO `products` (`id_produk`, `nama_produk`, `kategori`, `is_wajib`, `har
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `suppliers`
+-- Table structure for table `suppliers`
 --
 
 CREATE TABLE `suppliers` (
@@ -156,7 +195,7 @@ CREATE TABLE `suppliers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data untuk tabel `suppliers`
+-- Dumping data for table `suppliers`
 --
 
 INSERT INTO `suppliers` (`id_supplier`, `nama_supplier`, `kontak_person`, `telepon`, `alamat`) VALUES
@@ -165,7 +204,7 @@ INSERT INTO `suppliers` (`id_supplier`, `nama_supplier`, `kontak_person`, `telep
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `supply_orders`
+-- Table structure for table `supply_orders`
 --
 
 CREATE TABLE `supply_orders` (
@@ -179,7 +218,7 @@ CREATE TABLE `supply_orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data untuk tabel `supply_orders`
+-- Dumping data for table `supply_orders`
 --
 
 INSERT INTO `supply_orders` (`id_supply`, `nota_pembelian`, `id_supplier`, `total_bayar`, `biaya_kirim`, `biaya_lainnya`, `tanggal`) VALUES
@@ -190,7 +229,7 @@ INSERT INTO `supply_orders` (`id_supply`, `nota_pembelian`, `id_supplier`, `tota
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `supply_purchase_details`
+-- Table structure for table `supply_purchase_details`
 --
 
 CREATE TABLE `supply_purchase_details` (
@@ -202,7 +241,7 @@ CREATE TABLE `supply_purchase_details` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data untuk tabel `supply_purchase_details`
+-- Dumping data for table `supply_purchase_details`
 --
 
 INSERT INTO `supply_purchase_details` (`id_detail`, `id_supply`, `id_produk`, `jumlah`, `harga_beli`) VALUES
@@ -214,7 +253,7 @@ INSERT INTO `supply_purchase_details` (`id_detail`, `id_supply`, `id_produk`, `j
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `users`
+-- Table structure for table `users`
 --
 
 CREATE TABLE `users` (
@@ -227,19 +266,23 @@ CREATE TABLE `users` (
   `telepon` varchar(15) DEFAULT NULL,
   `alamat` text DEFAULT NULL,
   `foto_profil` varchar(255) DEFAULT 'default_avatar.jpg',
+  `reset_token` varchar(64) DEFAULT NULL,
+  `reset_token_expiry` datetime DEFAULT NULL,
+  `verification_token` varchar(64) DEFAULT NULL,
+  `is_verified` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data untuk tabel `users`
+-- Dumping data for table `users`
 --
 
 INSERT INTO `users` (`id_user`, `username`, `email`, `password`, `role`, `nama_lengkap`, `telepon`, `alamat`, `foto_profil`, `created_at`) VALUES
 (1, 'admin', 'admin@gmail.com', '$2y$10$jc/GUdCH3DnWo40XY/QBYuafbVxeT9.yFEooi1XdPpQXVBCnJmoP6', 'Admin', 'Chief Admin Core', NULL, NULL, 'default_avatar.jpg', '2026-06-29 15:01:19'),
 (2, 'teknisi', 'teknisi@gmail.com', '$2y$10$8bArgzD0vJI66msLi6sVTeVBLAHJGE81B1lz7Xl8YtgGWk93X/yFi', 'Teknisi', 'Alex Rig Builder', NULL, NULL, 'default_avatar.jpg', '2026-06-29 15:01:19'),
 (3, 'pembeli', 'pembeli@gmail.com', '$2y$10$w9rR.0JF3RswD4lMJqr29.LmdMh4Rf1dEOhISPA9giHLfx1nr0Bxe', 'Pelanggan', 'Budi Hartono', NULL, NULL, 'default_avatar.jpg', '2026-06-29 15:01:19'),
-(4, 'agus', 'Agus@agus.com', '$2y$10$u9bJj/85tqJvkEjz5hZGpOASFErR0/xzLqPUu6GbdIho9H.7MppXq', 'Pelanggan', 'Agus', '', '', 'PROFIL_4_1784082148.jpg', '2026-07-08 19:26:39'),
-(5, 'imam', 'Imam@gmail.com', '$2y$10$aStNi/tRPojQjlV2V6Egy.ZlUBdlaEcBR5ec5r79ifQIg7cUr5v8S', 'Pelanggan', 'Imam Taufiqurrachman', '081232809306', 'solo', 'PROFIL_5_1784081444.jpg', '2026-07-09 06:36:43'),
+(4, 'syabila', 'syabilarahmawaty@gmail.com', '$2y$10$mqPBPhYfuA0wfEy1ozqbKOb4n2KpVqQu5szgN.hupvK3SgYg9pWUy', 'Pelanggan', 'Syabila Nurfitriana Rahmawaty', '082154541644', 'jl.Bunga Andong Timur no.23', 'PROFIL_4_1784045641.jpg', '2026-07-08 19:26:39'),
+(5, 'imam', 'Imam@gmail.com', '$2y$10$aStNi/tRPojQjlV2V6Egy.ZlUBdlaEcBR5ec5r79ifQIg7cUr5v8S', 'Pelanggan', 'Imam Taufiqurrachman', '081232809306', 'solo', 'default_avatar.jpg', '2026-07-09 06:36:43'),
 (6, 'dimas', 'Dimas@gmail.com', '$2y$10$RXZXKSr5/el3X8DO0oy3jODix6mnIWFyz1ZFL4hNkMxIe0.HGS.6a', 'Pelanggan', 'Dimas Aulia Rachman', '081232457299', 'Cikarang', 'default_avatar.jpg', '2026-07-09 06:40:48');
 
 --
@@ -247,7 +290,14 @@ INSERT INTO `users` (`id_user`, `username`, `email`, `password`, `role`, `nama_l
 --
 
 --
--- Indeks untuk tabel `orders`
+-- Indexes for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD PRIMARY KEY (`id_notification`),
+  ADD KEY `id_user` (`id_user`);
+
+--
+-- Indexes for table `orders`
 --
 ALTER TABLE `orders`
   ADD PRIMARY KEY (`id_order`),
@@ -257,7 +307,7 @@ ALTER TABLE `orders`
   ADD KEY `idx_tanggal_transaksi` (`tanggal_transaksi`);
 
 --
--- Indeks untuk tabel `order_details`
+-- Indexes for table `order_details`
 --
 ALTER TABLE `order_details`
   ADD PRIMARY KEY (`id_detail`),
@@ -265,20 +315,20 @@ ALTER TABLE `order_details`
   ADD KEY `id_produk` (`id_produk`);
 
 --
--- Indeks untuk tabel `products`
+-- Indexes for table `products`
 --
 ALTER TABLE `products`
   ADD PRIMARY KEY (`id_produk`),
   ADD KEY `idx_kategori` (`kategori`);
 
 --
--- Indeks untuk tabel `suppliers`
+-- Indexes for table `suppliers`
 --
 ALTER TABLE `suppliers`
   ADD PRIMARY KEY (`id_supplier`);
 
 --
--- Indeks untuk tabel `supply_orders`
+-- Indexes for table `supply_orders`
 --
 ALTER TABLE `supply_orders`
   ADD PRIMARY KEY (`id_supply`),
@@ -286,7 +336,7 @@ ALTER TABLE `supply_orders`
   ADD KEY `id_supplier` (`id_supplier`);
 
 --
--- Indeks untuk tabel `supply_purchase_details`
+-- Indexes for table `supply_purchase_details`
 --
 ALTER TABLE `supply_purchase_details`
   ADD PRIMARY KEY (`id_detail`),
@@ -294,83 +344,95 @@ ALTER TABLE `supply_purchase_details`
   ADD KEY `id_produk` (`id_produk`);
 
 --
--- Indeks untuk tabel `users`
+-- Indexes for table `users`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id_user`),
   ADD UNIQUE KEY `username` (`username`);
 
 --
--- AUTO_INCREMENT untuk tabel yang dibuang
+-- AUTO_INCREMENT for dumped tables
 --
 
 --
--- AUTO_INCREMENT untuk tabel `orders`
+-- AUTO_INCREMENT for table `notifications`
+--
+ALTER TABLE `notifications`
+  MODIFY `id_notification` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id_order` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id_order` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
--- AUTO_INCREMENT untuk tabel `order_details`
+-- AUTO_INCREMENT for table `order_details`
 --
 ALTER TABLE `order_details`
-  MODIFY `id_detail` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `id_detail` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
--- AUTO_INCREMENT untuk tabel `products`
+-- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
   MODIFY `id_produk` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
--- AUTO_INCREMENT untuk tabel `suppliers`
+-- AUTO_INCREMENT for table `suppliers`
 --
 ALTER TABLE `suppliers`
   MODIFY `id_supplier` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT untuk tabel `supply_orders`
+-- AUTO_INCREMENT for table `supply_orders`
 --
 ALTER TABLE `supply_orders`
   MODIFY `id_supply` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT untuk tabel `supply_purchase_details`
+-- AUTO_INCREMENT for table `supply_purchase_details`
 --
 ALTER TABLE `supply_purchase_details`
   MODIFY `id_detail` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT untuk tabel `users`
+-- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
   MODIFY `id_user` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
--- Ketidakleluasaan untuk tabel pelimpahan (Dumped Tables)
+-- Constraints for dumped tables
 --
 
 --
--- Ketidakleluasaan untuk tabel `orders`
+-- Constraints for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD CONSTRAINT `notifications_ibfk_1` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `orders`
 --
 ALTER TABLE `orders`
   ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE SET NULL;
 
 --
--- Ketidakleluasaan untuk tabel `order_details`
+-- Constraints for table `order_details`
 --
 ALTER TABLE `order_details`
   ADD CONSTRAINT `order_details_ibfk_1` FOREIGN KEY (`id_order`) REFERENCES `orders` (`id_order`) ON DELETE CASCADE,
   ADD CONSTRAINT `order_details_ibfk_2` FOREIGN KEY (`id_produk`) REFERENCES `products` (`id_produk`);
 
 --
--- Ketidakleluasaan untuk tabel `supply_orders`
+-- Constraints for table `supply_orders`
 --
 ALTER TABLE `supply_orders`
   ADD CONSTRAINT `supply_orders_ibfk_1` FOREIGN KEY (`id_supplier`) REFERENCES `suppliers` (`id_supplier`) ON DELETE CASCADE;
 
 --
--- Ketidakleluasaan untuk tabel `supply_purchase_details`
+-- Constraints for table `supply_purchase_details`
 --
 ALTER TABLE `supply_purchase_details`
   ADD CONSTRAINT `supply_details_ibfk_1` FOREIGN KEY (`id_supply`) REFERENCES `supply_orders` (`id_supply`) ON DELETE CASCADE,

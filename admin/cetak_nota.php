@@ -161,9 +161,15 @@ try {
         </tbody>
     </table>
 
-    <div class="footer-note">
-        Terima kasih telah berbelanja di Toko Komputer Core.<br>
-        *Nota ini dikeluarkan secara resmi melalui sistem komputerisasi internal dan sah tanpa tanda tangan basah*
+    <div class="footer-note" style="display: flex; align-items: center; justify-content: space-between; margin-top: 30px; border-top: 1px solid #000; padding-top: 15px;">
+        <div style="text-align: left; font-size: 10px;">
+            Terima kasih telah berbelanja di Toko Komputer Core.<br>
+            *Nota ini dikeluarkan secara resmi melalui sistem komputerisasi internal dan sah tanpa tanda tangan basah*<br>
+            <strong>Scan QR Code di samping untuk verifikasi keaslian nota transaksi.</strong>
+        </div>
+        <div style="text-align: right;">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=<?= urlencode('VERIFY-NOTA:' . $order['nota_transaksi'] . '|TOTAL:' . $order['total_bayar']); ?>" alt="QR Code Nota" style="width: 80px; height: 80px; border: 1px solid #ccc; padding: 3px;">
+        </div>
     </div>
 </div>
 

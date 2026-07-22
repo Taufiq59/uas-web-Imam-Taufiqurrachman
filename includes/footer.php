@@ -3,42 +3,42 @@
 ?>
 
     <!-- 
-      FOOTER KONTEN UTAMA: Didesain agar serasi dengan tema Cybercore Terminal,
-      menggunakan skema warna Cyan, Neon Blue, dan Dark Slate.
+      FOOTER KONTEN UTAMA: Adaptif terhadap Light Mode & Dark Mode
+      menggunakan CSS Variables dari header.php
     -->
     <footer style="
-        background: rgba(11, 15, 25, 0.8); 
+        background: var(--bg-footer, #0b0f19); 
         backdrop-filter: blur(8px); 
         -webkit-backdrop-filter: blur(8px); 
-        color: #64748b; 
+        color: var(--text-muted, #64748b); 
         padding: 15px 30px; 
-        border-top: 1px solid rgba(0, 242, 254, 0.1); 
-        margin-top: auto; /* Memaksa footer duduk manis di paling bawah konten */
+        border-top: 1px solid var(--border-color, rgba(0, 242, 254, 0.1)); 
+        margin-top: auto; /* Memaksa footer duduk di paling bawah konten */
         display: flex;
         justify-content: space-between;
         align-items: center;
         box-sizing: border-box;
+        transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
     ">
         <!-- Bagian Kiri: Copyright & Identitas Terminal -->
         <div style="display: flex; align-items: center; gap: 12px;">
             <span style="
-                background: rgba(0, 242, 254, 0.05); 
-                color: #00f2fe; 
+                background: var(--bg-hover, rgba(0, 242, 254, 0.05)); 
+                color: var(--cyan-accent, #00f2fe); 
                 padding: 4px 8px; 
                 border-radius: 6px; 
                 font-size: 10px; 
                 font-weight: 800;
                 font-family: 'Orbitron', sans-serif;
-                border: 1px solid rgba(0, 242, 254, 0.15);
+                border: 1px solid var(--border-color, rgba(0, 242, 254, 0.15));
                 letter-spacing: 0.5px;
-                text-shadow: 0 0 6px rgba(0, 242, 254, 0.3);
             ">
                 &copy; <?= date('Y'); ?> 
             </span>
-            <span style="font-size: 12px; letter-spacing: 0.3px; font-family: 'Inter', sans-serif;">
-                <strong style="color: #f1f5f9; font-family: 'Orbitron', sans-serif; font-weight: 700;">INTEGRA TECH</strong> 
-                <span style="margin: 0 6px; color: rgba(0, 242, 254, 0.2);">|</span> 
-                Log System
+            <span style="font-size: 12px; letter-spacing: 0.3px; font-family: 'Inter', sans-serif; color: var(--text-muted, #64748b);">
+                <strong style="color: var(--text-main, #f1f5f9); font-family: 'Orbitron', sans-serif; font-weight: 700;">INTEGRA TECH</strong> 
+                <span style="margin: 0 6px; opacity: 0.3; color: var(--cyan-accent, #00f2fe);">|</span> 
+                SISTEM MANAJEMEN TOKO KOMPUTER
             </span>
         </div>
 
@@ -47,7 +47,7 @@
             <!-- Indikator Status Enkripsi/Sistem (Pulse Cyan) -->
             <div style="display: flex; align-items: center; gap: 8px;">
                 <div class="pulse-cyan-status"></div>
-                <span style="font-size: 11px; font-weight: 700; color: #38bdf8; font-family: 'Orbitron', sans-serif; letter-spacing: 0.5px;">SISTEM ONLINE</span>
+                <span style="font-size: 11px; font-weight: 700; color: var(--cyan-accent, #38bdf8); font-family: 'Orbitron', sans-serif; letter-spacing: 0.5px;">SISTEM ONLINE</span>
             </div>
 
             <!-- Tombol Bantuan Mini -->
@@ -65,7 +65,7 @@
     .pulse-cyan-status {
         width: 6px;
         height: 6px;
-        background: #00f2fe; /* Warna Cyan khas Cybercore */
+        background: var(--cyan-accent, #00f2fe);
         border-radius: 50%;
         box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.5);
         animation: pulse-cyber-cyan 2s infinite;
@@ -79,7 +79,7 @@
 
     /* Gaya Link Footer Kustom Terminal */
     .cyber-footer-link {
-        color: #475569;
+        color: var(--text-muted, #475569);
         text-decoration: none;
         font-size: 11px;
         font-weight: 700;
@@ -92,9 +92,13 @@
     }
 
     .cyber-footer-link:hover {
-        color: #00f2fe;
-        background: rgba(0, 242, 254, 0.03);
-        border-color: rgba(0, 242, 254, 0.15);
-        text-shadow: 0 0 8px rgba(0, 242, 254, 0.4);
+        color: var(--cyan-accent, #00f2fe);
+        background: var(--bg-hover, rgba(0, 242, 254, 0.03));
+        border-color: var(--border-color, rgba(0, 242, 254, 0.15));
+    }
+
+    /* Penyesuaian warna teks khusus Light Mode pada footer */
+    body.light-mode footer {
+        background-color: var(--bg-footer, #e2e8f0) !important;
     }
 </style>

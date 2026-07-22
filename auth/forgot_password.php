@@ -193,7 +193,7 @@ if (isset($_POST['reset_password'])) {
 
     <div class="auth-container">
         <div class="header-title">
-            <h2>GANTI SANDI</h2>
+            <h2>UBAH PASSWORD </h2>
             <p>Masukkan email terdaftar dan kata sandi baru untuk memperbarui sistem.</p>
         </div>
 
@@ -205,12 +205,12 @@ if (isset($_POST['reset_password'])) {
 
         <form action="" method="POST">
             <div class="form-group">
-                <label for="email">EMAIL TERDAFTAR</label>
+                <label for="email">REGISTRASI EMAIL ADDRESS</label>
                 <input type="email" id="email" name="email" placeholder="nama@email.com" required>
             </div>
 
             <div class="form-group">
-                <label for="new_password">KATA SANDI BARU</label>
+                <label for="new_password">NEW PASSWORD</label>
                 <input type="password" id="new_password" name="new_password" placeholder="••••••••" required>
             </div>
 
@@ -220,7 +220,7 @@ if (isset($_POST['reset_password'])) {
         </form>
 
         <a href="../index.php" class="back-to-login">
-            ← KEMBALI KE LOGIN
+            ← KEMBALI KE HALAMAN LOGIN
         </a>
     </div>
 

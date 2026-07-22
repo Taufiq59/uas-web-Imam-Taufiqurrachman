@@ -200,6 +200,7 @@ include '../includes/sidebar.php';
             }
         }
 
+        /* ==================== STYLING CARD (DARK MODE - DEFAULT) ==================== */
         .profile-card {
             background-color: #0b0f19;
             border: 1px solid rgba(255, 255, 255, 0.05);
@@ -229,11 +230,12 @@ include '../includes/sidebar.php';
             object-fit: cover;
         }
 
-        .profile-card h3 {
+        /* Perbaikan: Mengunci warna nama di profile card agar selalu terlihat terang di Dark Mode */
+        .profile-card h3.user-profile-name {
             margin: 10px 0 5px 0;
             font-size: 18px;
-            color: #f1f5f9;
-            font-weight: 600;
+            color: #ffffff !important;
+            font-weight: 700;
         }
 
         .profile-card p {
@@ -261,7 +263,7 @@ include '../includes/sidebar.php';
         .form-group label {
             display: block;
             font-size: 11px;
-            color: #475569;
+            color: #64748b;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -319,6 +321,33 @@ include '../includes/sidebar.php';
             color: #06080c;
             box-shadow: 0 0 15px #00f2fe;
         }
+
+        /* ==================== DUKUNGAN LIGHT MODE ==================== */
+        body.light-mode .profile-card,
+        body.light-mode .form-panel {
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+        }
+
+        body.light-mode .profile-card h3.user-profile-name {
+            color: #0f172a !important; /* Mengubah warna nama menjadi gelap di Mode Terang */
+        }
+
+        body.light-mode .form-group label {
+            color: #475569 !important;
+        }
+
+        body.light-mode .form-control {
+            background-color: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+
+        body.light-mode .form-control:disabled {
+            background-color: #e2e8f0 !important;
+            color: #64748b !important;
+        }
     </style>
 
     <div class="account-settings-container">
@@ -347,7 +376,8 @@ include '../includes/sidebar.php';
                     ?>
                     <img src="<?= $img_src; ?>" alt="Foto Profil">
                 </div>
-                <h3><?= htmlspecialchars($user['nama_lengkap']); ?></h3>
+                <!-- Perbaikan: Tambahkan class user-profile-name untuk kontrol warna terisolasi -->
+                <h3 class="user-profile-name"><?= htmlspecialchars($user['nama_lengkap']); ?></h3>
                 <p><?= htmlspecialchars($user['role']); ?></p>
             </div>
 
@@ -357,7 +387,7 @@ include '../includes/sidebar.php';
                     
                     <div class="form-group">
                         <label>Username (Tidak Dapat Diubah)</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['username']); ?>" disabled style="opacity: 0.4; cursor: not-allowed; background-color: rgba(6, 8, 12, 0.9);">
+                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['username']); ?>" disabled style="opacity: 0.6; cursor: not-allowed;">
                     </div>
 
                     <div class="form-group">

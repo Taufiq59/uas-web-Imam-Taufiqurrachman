@@ -32,22 +32,22 @@ if (isset($_POST['login'])) {
             $_SESSION['nama']      = $row['nama_lengkap'];
             $_SESSION['role']      = $row['role'];
 
-            $login_success = true;
-            $target_url = '';
-
+            // PERBAIKAN BUG: Langsung redirect setelah session diset
             if ($row['role'] === 'Admin') {
-                $target_url = 'admin/dashboard.php';
+                header("Location: admin/dashboard.php");
+                exit;
             } elseif ($row['role'] === 'Teknisi') {
-                $target_url = 'teknisi/dashboard.php';
+                header("Location: teknisi/dashboard.php");
+                exit;
             } else {
-                $target_url = 'pelanggan/dashboard.php';
+                header("Location: pelanggan/dashboard.php");
+                exit;
             }
         }
     }
 
-    if (!isset($login_success)) {
-        $error = true;
-    }
+    // Jika baris user tidak ditemukan atau password_verify bernilai false
+    $error = true;
 }
 ?>
 <!DOCTYPE html>
@@ -55,7 +55,7 @@ if (isset($_POST['login'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>INTERGRA TECH | Systems & Rig Solution</title>
+    <title>INTEGRA TECH | SISTEM MANAJEMEN TOKO KOMPUTER </title>
     <!-- Menambahkan Orbitron untuk Judul dan Inter untuk Form -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
     <style>
@@ -131,7 +131,11 @@ if (isset($_POST['login'])) {
             text-transform: uppercase;
         }
 
-        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group { 
+            margin-bottom: 20px; 
+            text-align: left; 
+            position: relative; /* Untuk memposisikan ikon mata di dalam input */
+        }
 
         input {
             width: 100%; 
@@ -145,6 +149,11 @@ if (isset($_POST['login'])) {
             transition: all 0.3s ease;
         }
 
+        /* Memberi ruang kanan pada input password agar teks tidak tertutup ikon mata */
+        .input-password {
+            padding-right: 50px;
+        }
+
         /* Warna teks placeholder input */
         input::placeholder { color: #475569; }
 
@@ -154,6 +163,36 @@ if (isset($_POST['login'])) {
             background: rgba(10, 15, 26, 0.9);
             box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
             color: var(--cyan-glow); /* Teks yang diketik berubah jadi cyan cerah saat fokus */
+        }
+
+        /* ==========================================
+           DESAIN TOMBOL MATA (PASSWORD TOGGLE)
+           ========================================== */
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #00f2fe; /* Warna Cyan Terang Neon */
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            /* Memberikan Efek Neon Glow Berpijar */
+            filter: drop-shadow(0 0 6px rgba(0, 242, 254, 0.8));
+            opacity: 0.95;
+            z-index: 10;
+        }
+
+        .toggle-password:hover {
+            color: #ffffff;
+            filter: drop-shadow(0 0 10px #00f2fe);
+            transform: translateY(-50%) scale(1.15);
         }
 
         /* Wadah Tautan Lupa Password */
@@ -239,7 +278,7 @@ if (isset($_POST['login'])) {
 
     <div class="login-box">
         <h2>INTEGRA TECH</h2>
-        <p class="subtitle">TOKO KOMPUTER</p>
+        <p class="subtitle">SISTEM MANAJEMEN TOKO KOMPUTER</p>
         
         <?php if(isset($error)) : ?>
             <div class="alert-error">DECRYPT ERROR: Terminal ID atau Sandi salah!</div>
@@ -251,14 +290,18 @@ if (isset($_POST['login'])) {
             </div>
 
             <div class="form-group">
-                <input type="password" name="password" placeholder="Access Crypt / Password" required>
+                <input type="password" name="password" id="passwordInput" class="input-password" placeholder="Access Crypt / Password" required>
+                <!-- Tombol Mata Berwarna Cyan Neon Terang -->
+                <button type="button" class="toggle-password" id="toggleBtn" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">
+                    👁️
+                </button>
             </div>
 
             <div class="forgot-container">
                 <a href="auth/forgot_password.php" class="link-forgot">Forgot Password?</a>
             </div>
 
-            <button type="submit" name="login" class="btn-login">LOGIN</button>
+            <button type="submit" name="login" class="btn-login">LOGIN </button>
         </form>
 
         <div class="separator">Belum terdaftar?</div>
@@ -266,5 +309,20 @@ if (isset($_POST['login'])) {
         <a href="auth/register.php" class="btn-register">Buat Akun Pelanggan </a>
     </div>
 
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('passwordInput');
+            const toggleBtn = document.getElementById('toggleBtn');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.innerHTML = '🙈'; // Ikon mata tertutup
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.innerHTML = '👁️'; // Ikon mata terbuka
+            }
+        }
+    </script>
+
 </body>
-</html> 
+</html>

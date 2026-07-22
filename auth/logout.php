@@ -2,7 +2,7 @@
 // auth/logout.php
 session_start();
 
-// Menghapus seluruh sesi pengguna
+// Menghapus seluruh sesi pengguna secara bersih
 session_unset();
 session_destroy();
 ?>
@@ -11,14 +11,16 @@ session_destroy();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Disconnecting Terminal...</title>
-    <!-- Memuat Font Orbitron untuk tema Rig System dan Inter untuk teks sekunder -->
+    <title>Logout - Integra Tech</title>
+    <!-- Memuat Font Orbitron dan Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
+        /* Dark Mode Default Body */
         body {
-            background-color: #06080c; /* Menyamakan background utama toko-komputer */
+            background-color: #06080c;
             color: #f1f5f9;
             font-family: 'Inter', sans-serif;
             display: flex;
@@ -26,6 +28,13 @@ session_destroy();
             align-items: center;
             height: 100vh;
             overflow: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Light Mode Body */
+        body.light-mode {
+            background-color: #e6f7ff !important;
+            color: #0f172a !important;
         }
 
         .terminal-box {
@@ -37,6 +46,12 @@ session_destroy();
             box-shadow: 0 0 30px rgba(0, 242, 254, 0.05);
             backdrop-filter: blur(10px);
             animation: bootIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.light-mode .terminal-box {
+            background: #cff4fc !important;
+            border: 2px solid #00f2fe !important;
+            box-shadow: 0 10px 30px rgba(0, 242, 254, 0.25) !important;
         }
 
         .disconnect-icon {
@@ -57,11 +72,21 @@ session_destroy();
             text-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
         }
 
+        body.light-mode h2 {
+            color: #005f73 !important;
+            text-shadow: none !important;
+        }
+
         p { 
             color: #64748b; 
             font-size: 0.85rem; 
             letter-spacing: 0.5px;
             font-family: 'Inter', sans-serif;
+        }
+
+        body.light-mode p {
+            color: #087e8b !important;
+            font-weight: 500;
         }
 
         /* Progress Bar khas Cybercore */
@@ -73,6 +98,11 @@ session_destroy();
             margin: 35px auto 10px auto;
             overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        body.light-mode .progress-wrapper {
+            background: #a5f3fc;
+            border-color: #00f2fe;
         }
 
         .progress-bar {
@@ -101,7 +131,6 @@ session_destroy();
 <body>
 
     <div class="terminal-box">
-        <!-- Menggunakan icon terminal/disconnect yang berpijar -->
         <div class="disconnect-icon">🔌</div>
         <h2>LOGOUT</h2>
         <p>Menghapus otentikasi sesi & mengenkripsi data log...</p>
@@ -112,6 +141,11 @@ session_destroy();
     </div>
 
     <script>
+        // Memastikan Light Mode Terbaca Dari LocalStorage
+        if (localStorage.getItem('theme') === 'light') {
+            document.body.classList.add('light-mode');
+        }
+
         // Dialihkan keluar dari folder 'auth' menuju 'index.php' di folder root utama
         setTimeout(function() {
             window.location.href = "../index.php";

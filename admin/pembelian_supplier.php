@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
             $nota_pembelian = "SUP-" . date('YmdHis') . rand(10, 99);
             
-            // Simpan log master supply (Menyimpan total pengeluaran termasuk biaya logistik tambahan)
+            // Simpan log master supply
             $subtotal_kotor = 0;
             foreach ($produk_masuk as $id_produk => $jumlah) {
                 $jumlah = intval($jumlah);
@@ -50,8 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
             $grand_total_supply = $subtotal_kotor + $biaya_kirim + $biaya_lainnya;
 
-            // Query insert ke tabel supply_orders / supply_purchases log utama (Sesuaikan nama tabel Anda)
-            // Di sini diasumsikan skema mencatat id_supplier, total_bayar, biaya_kirim, biaya_lainnya
             $stmt_master = $pdo->prepare("INSERT INTO supply_orders (nota_pembelian, id_supplier, total_bayar, biaya_kirim, biaya_lainnya, tanggal) VALUES (:nota, :id_sup, :total, :kirim, :lain, CURRENT_TIMESTAMP)");
             $stmt_master->execute([
                 ':nota' => $nota_pembelian,
@@ -122,30 +120,30 @@ include '../includes/header.php';
 include '../includes/sidebar.php';
 ?>
 
-<div style="flex-grow: 1; display: flex; flex-direction: column; height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: #06080c; overflow: hidden;">
-    <form action="" method="POST" style="margin: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden;">
+<div class="sup-page-container">
+    <form action="" method="POST" class="sup-main-form">
         <input type="hidden" name="action" value="restock_supplier">
 
-        <div style="padding: 20px 30px 10px 30px; flex-grow: 1; display: flex; gap: 20px; overflow: hidden;">
+        <div class="sup-content-grid">
             
             <!-- PANEL KIRI: DAFTAR INVENTARIS HARDWARE -->
-            <div style="flex: 1.1; display: flex; flex-direction: column; gap: 15px; overflow: hidden;">
+            <div class="sup-left-panel">
                 
                 <div style="flex-shrink: 0;">
-                    <h1 style="color: #00f2fe; font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0; letter-spacing: 1px; text-shadow: 0 0 15px rgba(0, 242, 254, 0.4);">
-                        SUPPLIER KOMPONEN 
+                    <h1 class="sup-page-title">
+                        SUPPLIER RESTOCK
                     </h1>
                     
-                    <div style="display: flex; gap: 12px; margin-top: 12px; width: 100%;">
-                        <div style="flex: 2; display: flex; background: #0b0f19; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 8px 12px; align-items: center;">
-                            <span style="color: #64748b; font-size: 0.8rem; margin-right: 8px; font-family: 'Orbitron', sans-serif;">SEARCH:</span>
-                            <input type="text" id="search-hardware" oninput="liveSearchHardware()" placeholder="Ketik nama komponen atau tipe hardware..." style="background: transparent; border: none; color: #fff; font-size: 0.8rem; width: 100%; outline: none; font-family: 'Inter', sans-serif;">
+                    <div class="sup-search-row">
+                        <div class="sup-input-box flex-2">
+                            <span class="search-label">SEARCH:</span>
+                            <input type="text" id="search-hardware" oninput="liveSearchHardware()" placeholder="Ketik nama komponen atau tipe hardware..." class="custom-input-transparent">
                         </div>
-                        <div style="flex: 1; display: flex; background: #0b0f19; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0 8px; align-items: center;">
-                            <select id="filter-kategori" onchange="liveSearchHardware()" style="background: transparent; border: none; color: #94a3b8; font-size: 0.8rem; font-family: 'Inter', sans-serif; cursor: pointer; outline: none; width: 100%; height: 100%;">
-                                <option value="" style="background: #06080c;">-- SEMUA KATEGORI --</option>
+                        <div class="sup-input-box flex-1">
+                            <select id="filter-kategori" onchange="liveSearchHardware()" class="custom-select-transparent">
+                                <option value="" class="select-opt">-- SEMUA KATEGORI --</option>
                                 <?php foreach($list_kategori as $kat): ?>
-                                    <option value="<?= htmlspecialchars($kat); ?>" style="background: #06080c;"><?= htmlspecialchars($kat); ?></option>
+                                    <option value="<?= htmlspecialchars($kat); ?>" class="select-opt"><?= htmlspecialchars($kat); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -153,55 +151,62 @@ include '../includes/sidebar.php';
                 </div>
 
                 <?php if (!empty($message)): ?>
-                    <div style="padding: 10px 16px; border-radius: 8px; font-size: 0.75rem; font-family: 'Orbitron', sans-serif; font-weight: 700; flex-shrink: 0; <?= $status_msg === 'success' ? 'background: rgba(16, 185, 129, 0.08); border: 1px solid #10b981; color: #10b981;' : 'background: rgba(239, 68, 68, 0.08); border: 1px solid #ef4444; color: #ef4444;'; ?>">
+                    <div class="alert-banner <?= $status_msg === 'success' ? 'alert-success' : 'alert-error'; ?>">
                         <?= htmlspecialchars($message); ?>
                     </div>
                 <?php endif; ?>
 
                 <!-- GRID STOK PRODUK -->
-                <div style="background: rgba(11, 15, 25, 0.4); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.04); padding: 15px; display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; backdrop-filter: blur(10px);">
-                    <div style="flex-grow: 1; overflow-y: auto; padding-right: 5px;" class="custom-scrollbar">
-                        <div id="hardware-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px;">
+                <div class="sup-grid-card">
+                    <div class="custom-scrollbar grid-scroll-area">
+                        <div id="hardware-grid" class="hardware-grid-layout">
                             <?php foreach ($list_produk as $prod): ?>
-                                <div class="product-item-card" data-nama="<?= strtolower($prod['nama_produk'] . ' ' . ($prod['socket_cpu'] ?? '')); ?>" data-kategori="<?= htmlspecialchars($prod['kategori']); ?>" style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s;">
+                                <div class="product-item-card" data-nama="<?= strtolower($prod['nama_produk'] . ' ' . ($prod['socket_cpu'] ?? '')); ?>" data-kategori="<?= htmlspecialchars($prod['kategori']); ?>">
                                     <div>
-                                        <span style="font-family: 'Orbitron', sans-serif; font-size: 0.55rem; background: rgba(0, 242, 254, 0.08); color: #00f2fe; padding: 2px 6px; border-radius: 4px; font-weight: bold; text-transform: uppercase;">
+                                        <span class="badge-kategori">
                                             <?= htmlspecialchars($prod['kategori']); ?>
                                         </span>
-                                        <h4 style="color: #fff; font-size: 0.8rem; margin: 8px 0 4px 0; font-weight: 600; line-height: 1.3; height: 34px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                        
+                                        <!-- Judul Produk -->
+                                        <h4 class="product-title">
                                             <?= htmlspecialchars($prod['nama_produk']); ?>
                                         </h4>
-                                        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #64748b; margin-bottom: 8px;">
-                                            <span>Stok saat ini: <strong style="color: #e2e8f0;"><?= $prod['stok']; ?></strong></span>
-                                            <span><?= htmlspecialchars($prod['socket_cpu'] ?? '-'); ?></span>
+                                        
+                                        <!-- Detail Stok & Socket -->
+                                        <div class="product-info-text">
+                                            <span>Stok saat ini: <strong class="text-highlight-cyan"><?= $prod['stok']; ?></strong></span>
+                                            <span style="font-weight: 600;"><?= htmlspecialchars($prod['socket_cpu'] ?? '-'); ?></span>
                                         </div>
                                     </div>
                                     <div>
-                                        <div style="color: #38bdf8; font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 0.85rem; margin-bottom: 8px;">
+                                        <!-- Harga Beli -->
+                                        <div class="product-price-tag">
                                             Harga Beli: Rp <?= number_format($prod['harga_beli'], 0, ',', '.'); ?>
                                         </div>
-                                        <button type="button" onclick="tambahKeManifest(<?= $prod['id_produk']; ?>, '<?= htmlspecialchars(addslashes($prod['nama_produk'])); ?>', <?= $prod['harga_beli']; ?>)" style="width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: #e2e8f0; font-size: 0.7rem; padding: 6px 0; border-radius: 6px; font-family: 'Orbitron', sans-serif; font-weight: bold; cursor: pointer; transition: all 0.2s;" class="btn-add">
+                                        
+                                        <!-- Tombol Restock -->
+                                        <button type="button" onclick="tambahKeManifest(<?= $prod['id_produk']; ?>, '<?= htmlspecialchars(addslashes($prod['nama_produk'])); ?>', <?= $prod['harga_beli']; ?>)" class="btn-add">
                                             SELECT FOR RESTOCK
                                         </button>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
                         </div>
-                        <div id="search-empty-msg" style="display: none; text-align: center; color: #475569; font-family: 'Orbitron', sans-serif; font-size: 0.75rem; padding: 40px 0;">NOT_FOUND: Komponen tidak terdeteksi.</div>
+                        <div id="search-empty-msg" class="empty-search-text">NOT FOUND: Komponen tidak terdeteksi.</div>
                     </div>
                 </div>
             </div>
 
             <!-- PANEL KANAN: LIVE BILLING MANIFEST (RESTOCK SUPPLIER) -->
-            <div style="flex: 0.9; display: flex; flex-direction: column; background: rgba(11, 15, 25, 0.6); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 16px; padding: 20px; box-sizing: border-box; overflow: hidden;">
-                <h3 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 0.9rem; margin-top: 0; margin-bottom: 15px; letter-spacing: 0.5px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px;">
+            <div class="sup-right-panel">
+                <h3 class="panel-section-title">
                     LIVE BILLING MANIFEST
                 </h3>
 
                 <!-- Seleksi Vendor Resmi -->
-                <div style="margin-bottom: 15px; display: flex; flex-direction: column; gap: 5px;">
-                    <label style="font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #64748b; font-weight: bold;">VENDOR SUPPLIER</label>
-                    <select name="id_supplier" required style="width: 100%; background: #06080c; border: 1px solid rgba(0, 242, 254, 0.2); border-radius: 6px; padding: 8px; color: #fff; font-size: 0.8rem; font-family: 'Inter', sans-serif; outline: none; cursor: pointer;">
+                <div class="vendor-select-group">
+                    <label class="sup-field-label">VENDOR SUPPLIER</label>
+                    <select name="id_supplier" required class="vendor-select-field">
                         <option value="">-- SELEKSI VENDOR RESMI --</option>
                         <?php foreach($list_supplier as $sup): ?>
                             <option value="<?= $sup['id_supplier']; ?>"><?= htmlspecialchars($sup['nama_supplier']); ?></option>
@@ -210,42 +215,42 @@ include '../includes/sidebar.php';
                 </div>
 
                 <!-- Container Item Terseleksi -->
-                <div id="keranjang-container" style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; padding-right: 5px;" class="custom-scrollbar">
-                    <div id="cart-empty-msg" style="text-align: center; color: #475569; font-family: 'Orbitron', sans-serif; font-size: 0.7rem; margin-top: 50px;">
-                        NO_ITEMS_SELECTED
+                <div id="keranjang-container" class="cart-scroll-container custom-scrollbar">
+                    <div id="cart-empty-msg" class="cart-empty-text">
+                        NO ITEMS SELECTED
                     </div>
                 </div>
 
                 <!-- Bagian Kalkulasi Finansial & Input Biaya Tambahan -->
-                <div style="background: #06080c; border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;">
+                <div class="financial-summary-card">
                     
-                    <!-- Input Biaya Kirim (Wajib) -->
-                    <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.01); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.03);">
-                        <label style="font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #94a3b8; font-weight: bold;">BIAYA KIRIM *</label>
-                        <input type="number" id="biaya_kirim" name="biaya_kirim" value="0" min="0" required oninput="hitungTotalFinansial()" style="width: 110px; background: #0b0f19; border: 1px solid rgba(0, 242, 254, 0.3); border-radius: 4px; color: #fff; font-size: 0.75rem; padding: 3px 6px; font-family: 'Orbitron', sans-serif; font-weight: bold; text-align: right; outline: none;">
+                    <!-- Input Biaya Kirim -->
+                    <div class="financial-row">
+                        <label class="sup-field-label font-bold text-sub">BIAYA KIRIM *</label>
+                        <input type="number" id="biaya_kirim" name="biaya_kirim" value="0" min="0" required oninput="hitungTotalFinansial()" class="cost-input cost-input-cyan">
                     </div>
 
-                    <!-- Input Biaya Lainnya (Opsional) -->
-                    <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.01); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.03);">
-                        <label style="font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: #64748b; font-weight: bold;">BIAYA LAINNYA</label>
-                        <input type="number" id="biaya_lainnya" name="biaya_lainnya" value="0" min="0" oninput="hitungTotalFinansial()" style="width: 110px; background: #0b0f19; border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; color: #a855f7; font-size: 0.75rem; padding: 3px 6px; font-family: 'Orbitron', sans-serif; font-weight: bold; text-align: right; outline: none;">
+                    <!-- Input Biaya Lainnya -->
+                    <div class="financial-row">
+                        <label class="sup-field-label font-bold text-muted">BIAYA LAINNYA</label>
+                        <input type="number" id="biaya_lainnya" name="biaya_lainnya" value="0" min="0" oninput="hitungTotalFinansial()" class="cost-input cost-input-purple">
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #64748b; margin-top: 4px;">
+                    <div class="subtotal-row">
                         <span>Subtotal Pengeluaran</span>
-                        <span id="label-subtotal" style="color: #fff; font-family: 'Orbitron', sans-serif;">Rp 0</span>
+                        <span id="label-subtotal" class="subtotal-val">Rp 0</span>
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 8px; margin-top: 2px;">
-                        <span style="font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: #94a3b8; font-weight: bold;">TOTAL TAGIHAN</span>
-                        <span id="grand-total-label" style="font-family: 'Orbitron', sans-serif; font-size: 1.15rem; color: #00f2fe; font-weight: 900; text-shadow: 0 0 10px rgba(0,242,254,0.3);">
+                    <div class="grandtotal-row">
+                        <span class="grandtotal-title">TOTAL TAGIHAN</span>
+                        <span id="grand-total-label" class="grandtotal-val">
                             Rp 0
                         </span>
                     </div>
                 </div>
 
-                <button type="submit" style="width: 100%; background: linear-gradient(135deg, #0072ff, #00f2fe); border: none; color: #000; font-family: 'Orbitron', sans-serif; font-weight: 900; padding: 11px 0; border-radius: 8px; font-size: 0.85rem; margin-top: 12px; cursor: pointer; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2); transition: all 0.2s;" id="btn-checkout" disabled>
-                    EXECUTE_CHECKOUT
+                <button type="submit" id="btn-checkout" class="btn-checkout" disabled>
+                 CHECKOUT
                 </button>
             </div>
 
@@ -262,7 +267,6 @@ include '../includes/sidebar.php';
 let manifestRestock = {};
 
 window.addEventListener('DOMContentLoaded', () => {
-    // REDIRECT / PRINT TRIGGER: Menghubungkan tombol execute langsung ke cetak nota preorder setelah sukses
     <?php if ($status_msg === 'success' && !is_null($id_supply_sukses)): ?>
         const urlCetak = `cetak_nota_preorder.php?id_supply=${<?= $id_supply_sukses; ?>}`;
         const lebar = 750, tinggi = 700;
@@ -371,7 +375,7 @@ function buildStrukturManifestHTML() {
     const container = document.getElementById('keranjang-container');
     
     if (Object.keys(manifestRestock).length === 0) {
-        container.innerHTML = `<div id="cart-empty-msg" style="text-align: center; color: #475569; font-family: 'Orbitron', sans-serif; font-size: 0.7rem; margin-top: 50px;">NO_ITEMS_SELECTED</div>`;
+        container.innerHTML = `<div id="cart-empty-msg" class="cart-empty-text">NO ITEMS SELECTED</div>`;
         document.getElementById('btn-checkout').disabled = true;
         document.getElementById('btn-checkout').style.opacity = '0.5';
         hitungTotalFinansial();
@@ -384,27 +388,27 @@ function buildStrukturManifestHTML() {
         let subtotalItem = item.hargaBeli * item.jumlah;
 
         html += `
-        <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.04); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px;">
+        <div class="cart-item-card">
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                <span style="color: #fff; font-size: 0.75rem; font-weight: 600; font-family: 'Inter', sans-serif; width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.nama}</span>
-                <button type="button" onclick="hapusDariManifest(${id})" style="background: transparent; border: none; color: #ef4444; font-size: 0.7rem; cursor: pointer; font-family: 'Orbitron', sans-serif; font-weight: bold;">[BATAL]</button>
+                <span class="cart-item-title">${item.nama}</span>
+                <button type="button" onclick="hapusDariManifest(${id})" class="btn-cancel-item">[BATAL]</button>
             </div>
             
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px;">
                 <div style="display: flex; gap: 8px;">
                     <div style="display: flex; align-items: center; gap: 3px;">
                         <input type="hidden" id="produk-hidden-${id}" name="produk[${id}]" value="${item.jumlah}">
-                        <span style="font-size: 0.6rem; color: #64748b; font-family: 'Orbitron', sans-serif;">QTY:</span>
-                        <input type="number" id="qty-input-${id}" value="${item.jumlah}" min="1" onchange="ubahJumlahMasuk(${id}, this.value)" style="width: 42px; background: #06080c; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.7rem; padding: 2px; font-family: 'Orbitron', sans-serif; text-align: center; outline: none;">
+                        <span class="cart-meta-label">QTY:</span>
+                        <input type="number" id="qty-input-${id}" value="${item.jumlah}" min="1" onchange="ubahJumlahMasuk(${id}, this.value)" class="cart-qty-input">
                     </div>
                     
                     <div style="display: flex; align-items: center; gap: 4px;">
-                        <span style="font-size: 0.6rem; color: #64748b; font-family: 'Orbitron', sans-serif;">COST_EDIT:</span>
-                        <input type="number" name="harga_custom[${id}]" value="${item.hargaBeli}" oninput="ubahHargaBeliCustom(${id}, this.value)" style="width: 90px; background: #06080c; border: 1px solid rgba(0, 242, 254, 0.2); border-radius: 4px; color: #00f2fe; font-size: 0.7rem; padding: 2px 4px; font-family: 'Orbitron', sans-serif; outline: none;">
+                        <span class="cart-meta-label">COST_EDIT:</span>
+                        <input type="number" name="harga_custom[${id}]" value="${item.hargaBeli}" oninput="ubahHargaBeliCustom(${id}, this.value)" class="cart-price-input">
                     </div>
                 </div>
                 
-                <span id="subtotal-label-${id}" style="font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: #38bdf8; font-weight: bold;">Rp ${formatRupiah(subtotalItem)}</span>
+                <span id="subtotal-label-${id}" class="cart-item-subtotal">Rp ${formatRupiah(subtotalItem)}</span>
             </div>
         </div>
         `;
@@ -425,12 +429,513 @@ function formatRupiah(angka) {
 </script>
 
 <style>
+    /* ==========================================
+       CSS VARIABLE SYSTEM & STYLING OVERRIDES
+       ========================================== */
+    :root {
+        --bg-sup-body: #06080c;
+        --bg-sup-card: rgba(11, 15, 25, 0.6);
+        --bg-sup-box: #0b0f19;
+        --bg-sup-item: #0d1322;
+        --border-sup: rgba(255, 255, 255, 0.08);
+        --text-sup-main: #ffffff;
+        --text-sup-muted: #64748b;
+        --text-sup-sub: #94a3b8;
+        --accent-cyan: #00f2fe;
+        --accent-purple: #a855f7;
+    }
+
+    /* Light Mode Variables Override */
+    body.light-mode {
+        --bg-sup-body: #f8fafc !important;
+        --bg-sup-card: #ffffff !important;
+        --bg-sup-box: #f1f5f9 !important;
+        --bg-sup-item: #ffffff !important;
+        --border-sup: #cbd5e1 !important;
+        --text-sup-main: #0f172a !important;
+        --text-sup-muted: #475569 !important;
+        --text-sup-sub: #1e293b !important;
+        --accent-cyan: #0284c7 !important;
+        --accent-purple: #7e22ce !important;
+    }
+
+    .sup-page-container {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 70px);
+        justify-content: space-between;
+        box-sizing: border-box;
+        background: var(--bg-sup-body);
+        overflow: hidden;
+        transition: background 0.3s ease;
+    }
+
+    .sup-main-form {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .sup-content-grid {
+        padding: 20px 30px 10px 30px;
+        flex-grow: 1;
+        display: flex;
+        gap: 20px;
+        overflow: hidden;
+    }
+
+    .sup-left-panel {
+        flex: 1.1;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        overflow: hidden;
+    }
+
+    .sup-page-title {
+        color: var(--accent-cyan);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.4rem;
+        font-weight: 900;
+        margin: 0;
+        letter-spacing: 1px;
+    }
+
+    .sup-search-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 12px;
+        width: 100%;
+    }
+
+    .sup-input-box {
+        display: flex;
+        background: var(--bg-sup-box);
+        border: 1px solid var(--border-sup);
+        border-radius: 8px;
+        padding: 8px 12px;
+        align-items: center;
+    }
+
+    .flex-2 { flex: 2; }
+    .flex-1 { flex: 1; }
+
+    .search-label {
+        color: var(--text-sup-muted);
+        font-size: 0.8rem;
+        margin-right: 8px;
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    .custom-input-transparent {
+        background: transparent;
+        border: none;
+        color: var(--text-sup-main);
+        font-size: 0.8rem;
+        width: 100%;
+        outline: none;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .custom-select-transparent {
+        background: transparent;
+        border: none;
+        color: var(--text-sup-sub);
+        font-size: 0.8rem;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        outline: none;
+        width: 100%;
+        height: 100%;
+    }
+
+    .select-opt {
+        background: var(--bg-sup-card);
+        color: var(--text-sup-main);
+    }
+
+    /* Alerts */
+    .alert-banner {
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    .alert-success { background: rgba(16, 185, 129, 0.08); border: 1px solid #10b981; color: #10b981; }
+    .alert-error { background: rgba(239, 68, 68, 0.08); border: 1px solid #ef4444; color: #ef4444; }
+
+    /* Grid Area */
+    .sup-grid-card {
+        background: var(--bg-sup-card);
+        border-radius: 16px;
+        border: 1px solid var(--border-sup);
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        overflow: hidden;
+    }
+
+    .grid-scroll-area {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+
+    .hardware-grid-layout {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 12px;
+    }
+
+    .product-item-card {
+        background-color: var(--bg-sup-item) !important;
+        border: 1px solid var(--border-sup) !important;
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: all 0.2s;
+    }
+
+    body.light-mode .product-item-card {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .product-item-card:hover {
+        border-color: var(--accent-cyan) !important;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+    }
+
+    .badge-kategori {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.55rem;
+        background: rgba(2, 132, 199, 0.1);
+        color: var(--accent-cyan);
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-weight: bold;
+        text-transform: uppercase;
+        border: 1px solid var(--accent-cyan);
+    }
+
+    .product-title {
+        font-size: 0.85rem;
+        margin: 10px 0 6px 0;
+        font-weight: 700;
+        line-height: 1.3;
+        height: 36px;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        color: var(--text-sup-main) !important;
+    }
+
+    .product-info-text {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        margin-bottom: 8px;
+        color: var(--text-sup-muted) !important;
+    }
+
+    .text-highlight-cyan { color: var(--accent-cyan); }
+
+    .product-price-tag {
+        color: var(--accent-cyan);
+        font-family: 'Orbitron', sans-serif;
+        font-weight: bold;
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+    }
+
+    .btn-add {
+        width: 100%;
+        background: rgba(2, 132, 199, 0.1);
+        border: 1px solid var(--accent-cyan);
+        color: var(--accent-cyan);
+        font-size: 0.7rem;
+        padding: 7px 0;
+        border-radius: 6px;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-add:hover {
+        background: var(--accent-cyan) !important;
+        color: #ffffff !important;
+    }
+
+    body.dark-mode .btn-add:hover {
+        color: #000000 !important;
+    }
+
+    .empty-search-text {
+        display: none;
+        text-align: center;
+        color: var(--text-sup-muted);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        padding: 40px 0;
+    }
+
+    /* Right Panel (Billing Manifest) */
+    .sup-right-panel {
+        flex: 0.9;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-sup-card);
+        border: 1px solid var(--border-sup);
+        border-radius: 16px;
+        padding: 20px;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    .panel-section-title {
+        font-family: 'Orbitron', sans-serif;
+        color: var(--text-sup-main);
+        font-size: 0.9rem;
+        margin-top: 0;
+        margin-bottom: 15px;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--border-sup);
+        padding-bottom: 8px;
+    }
+
+    .vendor-select-group {
+        margin-bottom: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .sup-field-label {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.65rem;
+        color: var(--text-sup-muted);
+        font-weight: bold;
+    }
+
+    .vendor-select-field {
+        width: 100%;
+        background: var(--bg-sup-box);
+        border: 1px solid var(--border-sup);
+        border-radius: 6px;
+        padding: 8px;
+        color: var(--text-sup-main);
+        font-size: 0.8rem;
+        font-family: 'Inter', sans-serif;
+        outline: none;
+        cursor: pointer;
+    }
+
+    .cart-scroll-container {
+        flex-grow: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 15px;
+        padding-right: 5px;
+    }
+
+    .cart-empty-text {
+        text-align: center;
+        color: var(--text-sup-muted);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.7rem;
+        margin-top: 50px;
+    }
+
+    .cart-item-card {
+        background: var(--bg-sup-box);
+        border: 1px solid var(--border-sup);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .cart-item-title {
+        color: var(--text-sup-main);
+        font-size: 0.75rem;
+        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        width: 80%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .btn-cancel-item {
+        background: transparent;
+        border: none;
+        color: #ef4444;
+        font-size: 0.7rem;
+        cursor: pointer;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: bold;
+    }
+
+    .cart-meta-label {
+        font-size: 0.6rem;
+        color: var(--text-sup-muted);
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    .cart-qty-input {
+        width: 42px;
+        background: var(--bg-sup-card);
+        border: 1px solid var(--border-sup);
+        border-radius: 4px;
+        color: var(--text-sup-main);
+        font-size: 0.7rem;
+        padding: 2px;
+        font-family: 'Orbitron', sans-serif;
+        text-align: center;
+        outline: none;
+    }
+
+    .cart-price-input {
+        width: 90px;
+        background: var(--bg-sup-card);
+        border: 1px solid var(--accent-cyan);
+        border-radius: 4px;
+        color: var(--accent-cyan);
+        font-size: 0.7rem;
+        padding: 2px 4px;
+        font-family: 'Orbitron', sans-serif;
+        outline: none;
+    }
+
+    .cart-item-subtotal {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        color: var(--accent-cyan);
+        font-weight: bold;
+    }
+
+    /* Financial Summary Area */
+    .financial-summary-card {
+        background: var(--bg-sup-box);
+        border: 1px solid var(--border-sup);
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .financial-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--bg-sup-card);
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border-sup);
+    }
+
+    .cost-input {
+        width: 110px;
+        background: var(--bg-sup-box);
+        border-radius: 4px;
+        font-size: 0.75rem;
+        padding: 3px 6px;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: bold;
+        text-align: right;
+        outline: none;
+    }
+
+    .cost-input-cyan {
+        border: 1px solid var(--accent-cyan);
+        color: var(--accent-cyan);
+    }
+
+    .cost-input-purple {
+        border: 1px solid var(--border-sup);
+        color: var(--accent-purple);
+    }
+
+    .subtotal-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        color: var(--text-sup-muted);
+        margin-top: 4px;
+    }
+
+    .subtotal-val {
+        color: var(--text-sup-main);
+        font-family: 'Orbitron', sans-serif;
+    }
+
+    .grandtotal-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px dashed var(--border-sup);
+        padding-top: 8px;
+        margin-top: 2px;
+    }
+
+    .grandtotal-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        color: var(--text-sup-sub);
+        font-weight: bold;
+    }
+
+    .grandtotal-val {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.15rem;
+        color: var(--accent-cyan);
+        font-weight: 900;
+    }
+
+    .btn-checkout {
+        width: 100%;
+        background: var(--accent-cyan);
+        border: none;
+        color: #ffffff;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 900;
+        padding: 11px 0;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        margin-top: 12px;
+        cursor: pointer;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 15px rgba(2, 132, 199, 0.2);
+        transition: all 0.2s;
+    }
+
+    body.dark-mode .btn-checkout {
+        color: #000000;
+    }
+
+    .btn-checkout:hover:not([disabled]) {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
+    }
+
+    /* Scrollbars */
     .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.01); }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.1); border-radius: 10px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(0, 242, 254, 0.3); }
-    .product-item-card:hover { border-color: rgba(0, 242, 254, 0.2) !important; background: rgba(255,255,255,0.03) !important; }
-    .btn-add:hover { background: #00f2fe !important; color: #000 !important; border-color: #00f2fe !important; box-shadow: 0 0 10px rgba(0,242,254,0.3); }
-    #btn-checkout:hover:not([disabled]) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 242, 254, 0.4); }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 10px; opacity: 0.5; }
+
     input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 </style>

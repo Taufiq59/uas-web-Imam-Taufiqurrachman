@@ -64,14 +64,14 @@ include '../includes/sidebar.php';
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-<div style="flex-grow: 1; display: flex; flex-direction: column; min-height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: #06080c; overflow-y: auto;">
+<div style="flex-grow: 1; display: flex; flex-direction: column; min-height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: var(--bg-body); color: var(--text-main); overflow-y: auto;">
     <div style="padding: 25px 30px; display: flex; flex-direction: column; gap: 25px;">
         
         <div>
-            <h1 style="color: #ffffff; font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 900; margin: 0; letter-spacing: 1px; text-shadow: 0 0 15px rgba(0, 242, 254, 0.3);">
-                SIMULASI BUILD PC
+            <h1 style="color: var(--cyan-accent); font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 900; margin: 0; letter-spacing: 1px;">
+                SIMULATOR RAKITAN PC 
             </h1>
-            <p style="color: #64748b; font-size: 0.85rem; margin-top: 4px; font-family: 'Inter', sans-serif; margin-bottom: 0;">
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; font-family: 'Inter', sans-serif; margin-bottom: 0;">
                 Sistem perakitan PC otomatis. Anda dapat menambahkan slot komponen pendukung/opsional (seperti VGA, Storage, atau Aksesoris) lebih dari satu secara fleksibel.
             </p>
         </div>
@@ -84,7 +84,7 @@ include '../includes/sidebar.php';
 
                 <!-- PANEL 1: KOMPONEN UTAMA (WAJIB) -->
                 <div class="section-group-box">
-                    <div class="group-title"><i class="fa-solid fa-layer-group"></i> 1. KOMPONEN INTI PC (WAJIB)</div>
+                    <div class="group-title"><i class="fa-solid fa-layer-group"></i> 1. KOR / KOMPONEN INTI PC (WAJIB)</div>
                     <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px;">
                         <?php foreach($kategori_wajib as $index => $kat): ?>
                             <div class="simulasi-row" data-wajib="1" data-kategori="<?= htmlspecialchars($kat); ?>">
@@ -114,8 +114,8 @@ include '../includes/sidebar.php';
 
                 <!-- PANEL 2: KOMPONEN PENDUKUNG & AKSESORIS (MUTABLE / DINAMIS) -->
                 <div class="section-group-box">
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px;">
-                        <div class="group-title" style="color: #00f2fe; border: none; padding: 0;"><i class="fa-solid fa-puzzle-piece"></i> 2. MODUL PENDUKUNG & AKSESORIS (OPSIONAL MULTI-SLOT)</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                        <div class="group-title" style="color: var(--cyan-accent); border: none; padding: 0;"><i class="fa-solid fa-puzzle-piece"></i> 2. MODUL PENDUKUNG & AKSESORIS (OPSIONAL MULTI-SLOT)</div>
                     </div>
                     
                     <!-- Container untuk Slot Opsional Dinamis -->
@@ -124,9 +124,9 @@ include '../includes/sidebar.php';
                     </div>
 
                     <!-- Pilihan Menambahkan Kategori Opsional -->
-                    <div style="margin-top: 20px; display: flex; gap: 10px; background: rgba(6, 8, 12, 0.4); padding: 12px; border-radius: 8px; border: 1px dashed rgba(0, 242, 254, 0.2);">
+                    <div style="margin-top: 20px; display: flex; gap: 10px; background: var(--bg-body); padding: 12px; border-radius: 8px; border: 1px dashed var(--border-color);">
                         <div style="flex-grow: 1;">
-                            <select id="add_kategori_select" class="cyber-select" style="border-color: rgba(0, 242, 254, 0.3);">
+                            <select id="add_kategori_select" class="cyber-select" style="border-color: var(--border-color);">
                                 <option value="">-- Pilih Kategori untuk Ditambahkan --</option>
                                 <?php foreach($kategori_opsional as $kat_opt): ?>
                                     <option value="<?= htmlspecialchars($kat_opt); ?>"><?= strtoupper($kat_opt); ?></option>
@@ -145,22 +145,22 @@ include '../includes/sidebar.php';
             </form>
 
             <!-- DIAGNOSTIC BAR KANAN -->
-            <div style="background: #0b111e; border: 1px solid rgba(0, 242, 254, 0.15); border-radius: 16px; padding: 25px; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 20px;">
-                <h3 style="color: #ffffff; font-family: 'Orbitron'; margin: 0; font-size: 1.05rem; letter-spacing: 0.5px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 12px;">
-                    <i class="fa-solid fa-gauge-high" style="color:#00f2fe;"></i> LIVE MONITOR
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 25px; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 20px;">
+                <h3 style="color: var(--text-main); font-family: 'Orbitron'; margin: 0; font-size: 1.05rem; letter-spacing: 0.5px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                    <i class="fa-solid fa-gauge-high" style="color: var(--cyan-accent);"></i> LIVE MONITOR
                 </h3>
                 
                 <div id="diagnostic_box" class="diag-card default">
                     <div style="font-size: 1.2rem;" id="diag_icon"><i class="fa-solid fa-circle-info"></i></div>
                     <div>
                         <div style="font-weight: 700; font-size: 0.85rem;" id="diag_title">Menunggu Komponen Utama</div>
-                        <div style="font-size: 0.75rem; margin-top: 2px; opacity: 0.7;" id="diag_desc">Seluruh Komponen Utama (Wajib) harus dipilih agar PC fungsional sebelum diekspor ke keranjang belanja.</div>
+                        <div style="font-size: 0.75rem; margin-top: 2px; opacity: 0.8;" id="diag_desc">Seluruh Komponen Utama (Wajib) harus dipilih agar PC fungsional sebelum diekspor ke keranjang belanja.</div>
                     </div>
                 </div>
 
-                <div style="background: rgba(6, 8, 12, 0.6); padding: 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.02);">
-                    <span style="color: #475569; font-size: 0.65rem; font-family: 'Orbitron'; display: block;">TOTAL ACCUMULATED ESTIMATE</span>
-                    <span id="total_harga_simulasi" style="color: #00f2fe; font-size: 1.5rem; font-weight: 800; font-family: 'Orbitron'; text-shadow: 0 0 10px rgba(0,242,254,0.2);">
+                <div style="background: var(--bg-body); padding: 15px; border-radius: 10px; border: 1px solid var(--border-color);">
+                    <span style="color: var(--text-muted); font-size: 0.65rem; font-family: 'Orbitron'; display: block;">TOTAL ACCUMULATED ESTIMATE</span>
+                    <span id="total_harga_simulasi" style="color: var(--cyan-accent); font-size: 1.5rem; font-weight: 800; font-family: 'Orbitron';">
                         Rp 0
                     </span>
                 </div>
@@ -199,7 +199,7 @@ include '../includes/sidebar.php';
         const rowHtml = `
             <div class="simulasi-row dynamic-optional-row" id="row_${uniqueId}" data-wajib="0" data-kategori="${kategori}">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div class="slot-badge" style="color: #00f2fe;">
+                    <div class="slot-badge" style="color: var(--cyan-accent);">
                         <span class="badge-opt">OPSIONAL</span> SLOT: ${kategori.toUpperCase()}
                     </div>
                     <button type="button" onclick="removeOptionalRow('${uniqueId}')" class="btn-delete-row" title="Hapus Slot">
@@ -335,36 +335,36 @@ include '../includes/sidebar.php';
 
 <style>
     .section-group-box {
-        background: #0b0f19;
-        border: 1px solid rgba(255, 255, 255, 0.02);
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
         border-radius: 16px;
         padding: 20px;
     }
     .group-title {
-        font-family: 'Orbitron';
+        font-family: 'Orbitron', sans-serif;
         font-size: 0.85rem;
-        color: #9d4edd;
+        color: var(--purple-accent);
         font-weight: 900;
         letter-spacing: 0.5px;
     }
     .simulasi-row {
-        background: rgba(6, 8, 12, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.04);
+        background: var(--bg-body);
+        border: 1px solid var(--border-color);
         border-radius: 12px;
         padding: 16px;
         font-family: 'Inter', sans-serif;
     }
     .slot-badge {
-        font-family: 'Orbitron';
+        font-family: 'Orbitron', sans-serif;
         font-size: 0.72rem;
-        color: #94a3b8;
+        color: var(--text-sub);
         font-weight: bold;
     }
-    .badge-req { background: #f43f5e; color:#fff; font-size:0.6rem; padding: 2px 6px; border-radius:4px; margin-right:6px; font-family:'Inter'; }
-    .badge-opt { background: #00f2fe; color:#06080c; font-size:0.6rem; padding: 2px 6px; border-radius:4px; margin-right:6px; font-family:'Inter'; font-weight:bold; }
+    .badge-req { background: #f43f5e; color:#ffffff; font-size:0.6rem; padding: 2px 6px; border-radius:4px; margin-right:6px; font-family:'Inter', sans-serif; }
+    .badge-opt { background: var(--cyan-accent); color: var(--bg-body); font-size:0.6rem; padding: 2px 6px; border-radius:4px; margin-right:6px; font-family:'Inter', sans-serif; font-weight:bold; }
     .preview-img-box {
-        background: rgba(6, 8, 12, 0.9);
-        border: 1px solid rgba(255, 255, 255, 0.05);
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
         border-radius: 8px;
         width: 65px;
         height: 65px;
@@ -376,36 +376,41 @@ include '../includes/sidebar.php';
     .preview-img-box img { max-width: 85%; max-height: 85%; object-fit: contain; }
     .cyber-select {
         width: 100%;
-        background: rgba(15, 23, 42, 0.7);
-        border: 1px solid rgba(56, 189, 248, 0.15);
-        color: #ffffff;
+        background: var(--bg-body);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
         padding: 10px;
         border-radius: 6px;
         font-size: 0.85rem;
         outline: none;
+        font-family: 'Inter', sans-serif;
     }
-    .meta-info-text { font-size: 0.7rem; color: #475569; margin-top: 5px; font-family: 'Orbitron'; }
-    .diag-card { display: flex; gap: 12px; padding: 14px; border-radius: 8px; font-family: 'Inter'; line-height: 1.4; }
-    .diag-card.default { background: rgba(30, 41, 59, 0.2); border: 1px solid rgba(148, 163, 184, 0.2); color: #94a3b8; }
+    .cyber-select option {
+        background: var(--bg-card);
+        color: var(--text-main);
+    }
+    .meta-info-text { font-size: 0.7rem; color: var(--text-muted); margin-top: 5px; font-family: 'Orbitron', sans-serif; }
+    .diag-card { display: flex; gap: 12px; padding: 14px; border-radius: 8px; font-family: 'Inter', sans-serif; line-height: 1.4; }
+    .diag-card.default { background: var(--bg-hover); border: 1px solid var(--border-color); color: var(--text-sub); }
     .diag-card.success { background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); color: #10b981; }
     .diag-card.error { background: rgba(244, 63, 94, 0.08); border: 1px solid rgba(244, 63, 94, 0.25); color: #f43f5e; }
     
     /* Tombol Tambah & Hapus Dinamis */
     .cyber-btn-add {
-        background: rgba(0, 242, 254, 0.1);
-        border: 1px solid #00f2fe;
-        color: #00f2fe;
+        background: var(--bg-hover);
+        border: 1px solid var(--cyan-accent);
+        color: var(--cyan-accent);
         border-radius: 6px;
         padding: 10px 18px;
-        font-family: 'Orbitron';
+        font-family: 'Orbitron', sans-serif;
         font-size: 0.75rem;
         cursor: pointer;
         transition: 0.2s;
+        font-weight: bold;
     }
     .cyber-btn-add:hover {
-        background: #00f2fe;
-        color: #06080c;
-        box-shadow: 0 0 12px rgba(0, 242, 254, 0.3);
+        background: var(--cyan-accent);
+        color: var(--bg-body);
     }
     .btn-delete-row {
         background: transparent;
@@ -421,9 +426,9 @@ include '../includes/sidebar.php';
     }
 
     .cyber-btn-submit {
-        background: rgba(0, 242, 254, 0.06); border: 1px solid #00f2fe; color: #00f2fe;
-        width: 100%; padding: 15px; border-radius: 8px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; transition: all 0.3s;
+        background: var(--bg-hover); border: 1px solid var(--cyan-accent); color: var(--cyan-accent);
+        width: 100%; padding: 15px; border-radius: 8px; font-family: 'Orbitron', sans-serif; font-weight: bold; cursor: pointer; transition: all 0.3s;
     }
-    .cyber-btn-submit:hover:not(:disabled) { background: #00f2fe; color: #06080c; box-shadow: 0 0 20px rgba(0, 242, 254, 0.4); }
-    .cyber-btn-submit:disabled { border-color: rgba(255,255,255,0.05); background: rgba(255,255,255,0.02); color: #475569; cursor: not-allowed; }
+    .cyber-btn-submit:hover:not(:disabled) { background: var(--cyan-accent); color: var(--bg-body); }
+    .cyber-btn-submit:disabled { border-color: var(--border-color); background: var(--bg-body); color: var(--text-muted); cursor: not-allowed; }
 </style>

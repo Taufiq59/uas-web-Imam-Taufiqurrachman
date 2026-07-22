@@ -59,7 +59,7 @@ include '../includes/sidebar.php';
 <!-- Tambahkan Font Awesome untuk ikon keranjang belanja yang halus -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-<div style="flex-grow: 1; display: flex; flex-direction: column; min-height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: #06080c; overflow-y: auto;">
+<div style="flex-grow: 1; display: flex; flex-direction: column; min-height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: var(--bg-body); color: var(--text-main); overflow-y: auto;">
 
     <!-- AREA ISI KONTEN -->
     <div style="padding: 25px 30px; display: flex; flex-direction: column; gap: 20px;">
@@ -67,18 +67,18 @@ include '../includes/sidebar.php';
         <!-- HEADER HALAMAN -->
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
             <div>
-                <h1 style="color: #ffffff; font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 900; margin: 0; letter-spacing: 1px; text-shadow: 0 0 15px rgba(0, 242, 254, 0.3);">
-                    KATALOG PRODUK
+                <h1 style="color: var(--text-main); font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 900; margin: 0; letter-spacing: 1px; text-shadow: 0 0 15px rgba(0, 242, 254, 0.2);">
+                    KATALOG PRODUK 
                 </h1>
-                <p style="color: #64748b; font-size: 0.85rem; margin-top: 4px; font-family: 'Inter', sans-serif; margin-bottom: 0;">
-                    Klik pada kartu komponen untuk melihat detail teknis berspesifikasi tinggi
+                <p style="color: var(--text-sub); font-size: 0.85rem; margin-top: 4px; font-family: 'Inter', sans-serif; margin-bottom: 0;">
+                    Klik pada kartu komponen untuk melihat detail teknis berspesifikasi tinggi[cite: 6].
                 </p>
             </div>
             
             <!-- Bilah Pencarian Modern -->
             <div style="position: relative;">
-                <input type="text" id="search_input" onkeyup="filterProduk()" placeholder="Cari kode/nama komponen..." style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56, 189, 248, 0.2); color: #ffffff; padding: 10px 16px; padding-left: 35px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.85rem; width: 250px; outline: none; transition: all 0.3s;" onfocus="this.style.borderColor='#00f2fe'; this.style.boxShadow='0 0 10px rgba(0,242,254,0.2)';">
-                <span style="position: absolute; left: 12px; top: 11px; color: #475569; font-size: 0.9rem;">🔍</span>
+                <input type="text" id="search_input" onkeyup="filterProduk()" placeholder="Cari kode/nama komponen..." style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 16px; padding-left: 35px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.85rem; width: 250px; outline: none; transition: all 0.3s;" onfocus="this.style.borderColor='var(--cyan-accent)'; this.style.boxShadow='0 0 10px rgba(0,242,254,0.2)';">
+                <span style="position: absolute; left: 12px; top: 11px; color: var(--text-muted); font-size: 0.9rem;">🔍</span>
             </div>
         </div>
 
@@ -90,7 +90,7 @@ include '../includes/sidebar.php';
         <?php endif; ?>
 
         <!-- NAVIGASI FILTER KATEGORI (TABS) -->
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 5px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 5px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
             <button class="tab-btn active" onclick="filterKategori('all')">ALL MODULES</button>
             <?php if ($kat_result && $kat_result->num_rows > 0): ?>
                 <?php while ($kat = $kat_result->fetch_assoc()): ?>
@@ -111,17 +111,17 @@ include '../includes/sidebar.php';
                     <div class="prod-card" 
                          data-nama="<?= strtolower(htmlspecialchars($row['nama_produk'])); ?>" 
                          data-kategori="<?= htmlspecialchars($row['kategori']); ?>" 
-                         style="background: #0b0f19; border: 1px solid rgba(255, 255, 255, 0.03); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; cursor: pointer;">
+                         style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; cursor: pointer;">
                         
                         <!-- Area Pemicu Modal klik (Semua info kecuali tombol add-to-cart) -->
                         <div onclick="bukaModalDetail(<?= htmlspecialchars(json_encode($row)); ?>)" style="flex-grow:1;">
                             <!-- Lencana Stok -->
-                            <div style="position: absolute; top: 12px; right: 12px; background: rgba(15, 23, 42, 0.7); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05); font-size: 0.65rem; color: #94a3b8; font-family: 'Orbitron', sans-serif;">
+                            <div style="position: absolute; top: 12px; right: 12px; background: var(--bg-body); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 0.65rem; color: var(--text-sub); font-family: 'Orbitron', sans-serif;">
                                 STOK: <span style="color: <?= $row['stok'] > 3 ? '#10b981' : '#f43f5e'; ?>; font-weight: bold;"><?= $row['stok']; ?></span>
                             </div>
 
-                            <!-- Wadah Gambar Berkas asli[cite: 6] -->
-                            <div class="img-container" style="background: rgba(6, 8, 12, 0.8); border-radius: 12px; height: 150px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.02);">
+                            <!-- Wadah Gambar Berkas asli -->
+                            <div class="img-container" style="background: var(--bg-body); border-radius: 12px; height: 150px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; overflow: hidden; border: 1px solid var(--border-color);">
                                 <img src="../assets/images/produk/<?= htmlspecialchars($row['gambar']); ?>" 
                                      alt="<?= htmlspecialchars($row['nama_produk']); ?>" 
                                      style="max-width: 90%; max-height: 90%; object-fit: contain; transition: transform 0.4s ease;"
@@ -134,7 +134,7 @@ include '../includes/sidebar.php';
                             </span>
 
                             <!-- Judul Produk -->
-                            <h3 style="color: #f1f5f9; margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 700; line-height: 1.4; font-family: 'Inter', sans-serif;">
+                            <h3 style="color: var(--text-main); margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 700; line-height: 1.4; font-family: 'Inter', sans-serif;">
                                 <?= htmlspecialchars($row['nama_produk']); ?>
                             </h3>
 
@@ -150,10 +150,10 @@ include '../includes/sidebar.php';
                         </div>
 
                         <!-- Footer Kartu: Harga & Tombol Kontrol Keranjang Baru -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 12px; position: relative; z-index: 5;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; position: relative; z-index: 5;">
                             <div style="display: flex; flex-direction: column;" onclick="bukaModalDetail(<?= htmlspecialchars(json_encode($row)); ?>)">
-                                <span style="color: #475569; font-size: 0.55rem; font-family: 'Orbitron', sans-serif;">PRICE VALUE</span>
-                                <span style="color: #00f2fe; font-weight: 800; font-size: 1rem; font-family: 'Orbitron', sans-serif; text-shadow: 0 0 8px rgba(0,242,254,0.2);">
+                                <span style="color: var(--text-muted); font-size: 0.55rem; font-family: 'Orbitron', sans-serif;">PRICE VALUE</span>
+                                <span style="color: var(--cyan-accent); font-weight: 800; font-size: 1rem; font-family: 'Orbitron', sans-serif; text-shadow: 0 0 8px rgba(0,242,254,0.2);">
                                     Rp <?= number_format($row['harga_jual'], 0, ',', '.'); ?>
                                 </span>
                             </div>
@@ -173,7 +173,7 @@ include '../includes/sidebar.php';
                     </div>
                 <?php endwhile; ?>
             <?php else: ?>
-                <div style="grid-column: 1/-1; text-align: center; padding: 50px; color: #475569; font-family: 'Inter', sans-serif;">
+                <div style="grid-column: 1/-1; text-align: center; padding: 50px; color: var(--text-muted); font-family: 'Inter', sans-serif;">
                     📡 Transmisi kosong. Tidak ditemukan komponen hardware di hangar database[cite: 6].
                 </div>
             <?php endif; ?>
@@ -198,8 +198,8 @@ include '../includes/sidebar.php';
                     <h2 id="modal_nama" class="modal-title"></h2>
                     
                     <div class="modal-price-tag">
-                        <span style="font-size: 0.65rem; color: #475569; display:block; font-family: 'Orbitron';">ESTIMATED PRICE</span>
-                        <span id="modal_harga" style="color:#00f2fe;"></span>
+                        <span style="font-size: 0.65rem; color: var(--text-muted); display:block; font-family: 'Orbitron', sans-serif;">ESTIMATED PRICE</span>
+                        <span id="modal_harga" style="color: var(--cyan-accent);"></span>
                     </div>
 
                     <!-- Tabel Spesifikasi Komponen Rig -->
@@ -226,7 +226,7 @@ include '../includes/sidebar.php';
                         </tr>
                     </table>
 
-                    <h4 style="color:#f1f5f9; font-family:'Orbitron'; margin: 15px 0 5px 0; font-size:0.8rem; letter-spacing:0.5px;">SYSTEM MANIFEST DESCRIPTION</h4>
+                    <h4 style="color: var(--text-main); font-family: 'Orbitron', sans-serif; margin: 15px 0 5px 0; font-size: 0.8rem; letter-spacing: 0.5px;">SYSTEM MANIFEST DESCRIPTION</h4>
                     <p id="modal_deskripsi" class="modal-desc"></p>
                     
                     <div style="margin-top: 20px; display:flex; justify-content:flex-end;" id="modal_action_container">
@@ -315,9 +315,9 @@ include '../includes/sidebar.php';
 <style>
     /* STYLING UTAMA */
     .tab-btn {
-        background: rgba(15, 23, 42, 0.4);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        color: #64748b;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        color: var(--text-sub);
         padding: 8px 16px;
         border-radius: 8px;
         cursor: pointer;
@@ -327,22 +327,22 @@ include '../includes/sidebar.php';
         transition: all 0.3s ease;
     }
     .tab-btn:hover {
-        color: #ffffff;
-        border-color: rgba(56, 189, 248, 0.3);
-        background: rgba(56, 189, 248, 0.05);
+        color: var(--text-main);
+        border-color: var(--cyan-accent);
+        background: var(--bg-hover);
     }
     .tab-btn.active {
         background: rgba(0, 242, 254, 0.1);
-        color: #00f2fe;
-        border-color: #00f2fe;
+        color: var(--cyan-accent);
+        border-color: var(--cyan-accent);
         text-shadow: 0 0 8px rgba(0, 242, 254, 0.4);
         box-shadow: 0 0 10px rgba(0, 242, 254, 0.1);
     }
 
     .spec-badge {
-        background: rgba(148, 163, 184, 0.05);
-        border: 1px solid rgba(148, 163, 184, 0.15);
-        color: #94a3b8;
+        background: var(--bg-hover);
+        border: 1px solid var(--border-color);
+        color: var(--text-sub);
         font-size: 0.65rem;
         padding: 2px 6px;
         border-radius: 4px;
@@ -351,8 +351,8 @@ include '../includes/sidebar.php';
 
     .btn-add-blueprint {
         background: rgba(0, 242, 254, 0.04);
-        border: 1px solid rgba(0, 242, 254, 0.2);
-        color: #00f2fe;
+        border: 1px solid var(--cyan-accent);
+        color: var(--cyan-accent);
         padding: 8px 14px;
         border-radius: 8px;
         font-size: 0.8rem;
@@ -366,29 +366,29 @@ include '../includes/sidebar.php';
         transition: all 0.2s ease;
     }
     .btn-add-blueprint:hover {
-        background: #00f2fe;
-        color: #0b0f19;
-        border-color: #00f2fe;
+        background: var(--cyan-accent);
+        color: #000000;
+        border-color: var(--cyan-accent);
         box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
     }
 
     .prod-card:hover {
-        border-color: rgba(0, 242, 254, 0.25) !important;
+        border-color: var(--cyan-accent) !important;
         transform: translateY(-4px);
-        box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
     }
     .prod-card:hover .img-container img {
         transform: scale(1.06);
     }
 
-    /* SYSTEM MODAL CSS (CYBERCORE GRAPHICS OVERLAY) */
+    /* SYSTEM MODAL CSS */
     .modal-overlay {
         position: fixed;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(3, 7, 18, 0.85);
+        background: rgba(0, 0, 0, 0.75);
         backdrop-filter: blur(8px);
         z-index: 9999;
         display: flex;
@@ -403,8 +403,8 @@ include '../includes/sidebar.php';
         pointer-events: auto;
     }
     .modal-content {
-        background: #0b111e;
-        border: 1px solid rgba(0, 242, 254, 0.2);
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
         box-shadow: 0 0 30px rgba(0, 242, 254, 0.15);
         border-radius: 20px;
         width: 90%;
@@ -423,7 +423,7 @@ include '../includes/sidebar.php';
         right: 20px;
         background: none;
         border: none;
-        color: #64748b;
+        color: var(--text-sub);
         font-size: 1.8rem;
         cursor: pointer;
         transition: color 0.2s;
@@ -441,12 +441,12 @@ include '../includes/sidebar.php';
         .modal-img-frame { height: 200px !important; }
     }
     .modal-img-frame {
-        background: rgba(6, 8, 12, 0.9);
+        background: var(--bg-body);
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 30px;
-        border-right: 1px solid rgba(255,255,255,0.03);
+        border-right: 1px solid var(--border-color);
     }
     .modal-img-frame img {
         max-width: 100%;
@@ -460,26 +460,26 @@ include '../includes/sidebar.php';
     }
     .modal-tag {
         color: #9d4edd;
-        font-family: 'Orbitron';
+        font-family: 'Orbitron', sans-serif;
         font-size: 0.7rem;
         font-weight: bold;
     }
     .modal-title {
-        color: #ffffff;
+        color: var(--text-main);
         margin: 5px 0 15px 0;
         font-size: 1.3rem;
         font-family: 'Inter', sans-serif;
         font-weight: 700;
     }
     .modal-price-tag {
-        background: rgba(15, 23, 42, 0.5);
-        border-left: 3px solid #00f2fe;
+        background: var(--bg-body);
+        border-left: 3px solid var(--cyan-accent);
         padding: 8px 12px;
         border-radius: 0 8px 8px 0;
         margin-bottom: 15px;
     }
     .modal-price-tag span:last-child {
-        font-family: 'Orbitron';
+        font-family: 'Orbitron', sans-serif;
         font-weight: 800;
         font-size: 1.2rem;
     }
@@ -492,10 +492,10 @@ include '../includes/sidebar.php';
     }
     .modal-spec-table td {
         padding: 6px 0;
-        color: #94a3b8;
+        color: var(--text-sub);
     }
     .modal-spec-table td:first-child {
-        color: #475569;
+        color: var(--text-muted);
         width: 45%;
         font-weight: 600;
     }
@@ -504,8 +504,8 @@ include '../includes/sidebar.php';
         width: 15px;
     }
     .modal-desc {
-        color: #64748b;
-        font-family: 'Inter';
+        color: var(--text-sub);
+        font-family: 'Inter', sans-serif;
         font-size: 0.78rem;
         line-height: 1.5;
         margin: 0;

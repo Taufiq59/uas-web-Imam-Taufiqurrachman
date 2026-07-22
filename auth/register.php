@@ -123,8 +123,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="register-container">
     <div class="brand-header">
         <div class="brand-logo">🖥️</div>
-        <h2 class="brand-title">BUAT AKUN </h2>
-        <p class="brand-subtitle">PELANGGAN BARU</p>
+        <h2 class="brand-title">INTEGRA TECH</h2>
+        <p class="brand-subtitle">BUAT AKUN PELANGGAN</p>
     </div>
 
     <?php if (!empty($error_message)): ?>
@@ -162,11 +162,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <textarea name="alamat" class="form-input" placeholder="Alamat lengkap untuk pengiriman komponen..."></textarea>
         </div>
 
-        <button type="submit" class="btn-submit">DAFTAR</button>
+        <button type="submit" class="btn-submit">REGISTRASI</button>
     </form>
 
     <div class="redirect-link">
-        Sudah memiliki terminal? <a href="../index.php">LOGIN</a>
+        Sudah memiliki akun? <a href="../index.php">LOGIN</a>
     </div>
 </div>
 

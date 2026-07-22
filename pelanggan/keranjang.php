@@ -97,8 +97,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->commit();
                     $_SESSION['keranjang'] = [];
 
-                    // Dialihkan langsung ke riwayat transaksi agar melihat progress penentuan harga perakitan teknisi
-                    header("Location: riwayat_transaksi.php");
+                    // PERUBAHAN UTAMA: Dialihkan langsung ke detail transaksi dengan menyertakan parameter nota transaksi
+                    header("Location: detail_transaksi.php?nota=" . urlencode($nota_transaksi));
                     exit();
 
                 } catch (Exception $e) {
@@ -134,8 +134,8 @@ include '../includes/header.php';
 include '../includes/sidebar.php';
 ?>
 
-<!-- CONTAINER INNER UTAMA (Menghilangkan layar hitam terpotong) -->
-<div style="flex-grow: 1; display: flex; flex-direction: column; height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: #06080c; overflow: hidden;">
+<!-- CONTAINER INNER UTAMA -->
+<div style="flex-grow: 1; display: flex; flex-direction: column; height: calc(100vh - 70px); justify-content: space-between; box-sizing: border-box; background: var(--bg-body); color: var(--text-main); overflow: hidden;">
     
     <!-- FORM INDUK (Membungkus totalitas layout panel kiri & kanan) -->
     <form action="" method="POST" style="margin: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden;">
@@ -147,10 +147,10 @@ include '../includes/sidebar.php';
             <div style="flex: 1.1; display: flex; flex-direction: column; gap: 15px; overflow: hidden;">
                 
                 <div style="flex-shrink: 0;">
-                    <h1 style="color: #00f2fe; font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0; letter-spacing: 1px; text-shadow: 0 0 15px rgba(0, 242, 254, 0.4);">
-                        KERANJANG SAYA 
+                    <h1 style="color: var(--cyan-accent); font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0; letter-spacing: 1px; text-shadow: 0 0 15px rgba(0, 242, 254, 0.4);">
+                        KERANJANG 
                     </h1>
-                    <p style="color: #64748b; font-size: 0.75rem; margin-top: 4px; margin-bottom: 0; font-family: 'Inter', sans-serif;">
+                    <p style="color: var(--text-sub); font-size: 0.75rem; margin-top: 4px; margin-bottom: 0; font-family: 'Inter', sans-serif;">
                         Manajemen manifestasi hardware dan modul rakitan sebelum dieksekusi ke jaringan logistik.
                     </p>
                 </div>
@@ -162,26 +162,26 @@ include '../includes/sidebar.php';
                 <?php endif; ?>
 
                 <!-- GRID LIST MANIFEST -->
-                <div style="background: rgba(11, 15, 25, 0.4); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.04); padding: 15px; display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; backdrop-filter: blur(10px);">
-                    <h3 style="color: #9d4edd; font-family: 'Orbitron', sans-serif; font-size: 0.85rem; margin-top: 0; margin-bottom: 12px; letter-spacing: 0.5px; flex-shrink: 0;">ITEM LIST</h3>
+                <div style="background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); padding: 15px; display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; backdrop-filter: blur(10px);">
+                    <h3 style="color: #9d4edd; font-family: 'Orbitron', sans-serif; font-size: 0.85rem; margin-top: 0; margin-bottom: 12px; letter-spacing: 0.5px; flex-shrink: 0;">ITEM MANIFEST LIST</h3>
                     
                     <div style="flex-grow: 1; overflow-y: auto; padding-right: 5px;" class="custom-scrollbar">
                         <?php if (empty($products_in_cart)): ?>
-                            <div style="text-align: center; padding: 60px 20px; color: #475569; font-family: 'Orbitron', sans-serif; font-size: 0.75rem;">
+                            <div style="text-align: center; padding: 60px 20px; color: var(--text-muted); font-family: 'Orbitron', sans-serif; font-size: 0.75rem;">
                                 [ EMPTY CART LOG: Belum ada modul hardware terpasang ]
                                 <br>
-                                <a href="katalog.php" style="color: #00f2fe; text-decoration: none; display: inline-block; margin-top: 15px; font-size: 0.7 foolproof; border: 1px solid #00f2fe; padding: 6px 12px; border-radius: 6px; font-family: 'Orbitron'; font-weight: bold; transition: all 0.2s;" class="btn-back">KEMBALI KE RIG ENGINE</a>
+                                <a href="katalog.php" style="color: var(--cyan-accent); text-decoration: none; display: inline-block; margin-top: 15px; font-size: 0.75rem; border: 1px solid var(--cyan-accent); padding: 6px 12px; border-radius: 6px; font-family: 'Orbitron', sans-serif; font-weight: bold; transition: all 0.2s;" class="btn-back">KEMBALI KE RIG ENGINE</a>
                             </div>
                         <?php else: ?>
                             <div style="display: flex; flex-direction: column; gap: 10px;">
                                 <?php foreach ($products_in_cart as $item): ?>
-                                    <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03); padding: 12px 16px; border-radius: 10px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-body); border: 1px solid var(--border-color); padding: 12px 16px; border-radius: 10px;">
                                         <div style="display: flex; align-items: center; gap: 15px;">
                                             <div style="position: relative;">
-                                                <img src="../assets/images/produk/<?= htmlspecialchars($item['gambar']); ?>" onerror="this.src='../assets/images/produk/default.png'" style="width: 42px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
+                                                <img src="../assets/images/produk/<?= htmlspecialchars($item['gambar']); ?>" onerror="this.src='../assets/images/produk/default.png'" style="width: 42px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);">
                                             </div>
                                             <div>
-                                                <h4 style="color: #fff; margin: 0; font-size: 0.8rem; font-family: 'Inter', sans-serif; font-weight: 600;"><?= htmlspecialchars($item['nama_produk']); ?></h4>
+                                                <h4 style="color: var(--text-main); margin: 0; font-size: 0.8rem; font-family: 'Inter', sans-serif; font-weight: 600;"><?= htmlspecialchars($item['nama_produk']); ?></h4>
                                                 <span style="font-size: 0.55rem; color: #9d4edd; font-family: 'Orbitron', sans-serif; background: rgba(157, 78, 221, 0.08); padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; text-transform: uppercase; font-weight: bold;">
                                                     <?= htmlspecialchars($item['kategori'] ?? 'Hardware'); ?>
                                                 </span>
@@ -190,8 +190,8 @@ include '../includes/sidebar.php';
                                         
                                         <div style="display: flex; align-items: center; gap: 18px;">
                                             <div style="text-align: right;">
-                                                <span style="display: block; font-size: 0.65rem; color: #64748b; font-family: 'Orbitron', sans-serif;">QTY: <strong style="color: #fff;"><?= $item['qty']; ?></strong></span>
-                                                <span style="display: block; font-size: 0.8rem; color: #38bdf8; font-family: 'Orbitron', sans-serif; font-weight: 700; margin-top: 2px;">Rp <?= number_format($item['subtotal'], 0, ',', '.'); ?></span>
+                                                <span style="display: block; font-size: 0.65rem; color: var(--text-muted); font-family: 'Orbitron', sans-serif;">QTY: <strong style="color: var(--text-main);"><?= $item['qty']; ?></strong></span>
+                                                <span style="display: block; font-size: 0.8rem; color: var(--cyan-accent); font-family: 'Orbitron', sans-serif; font-weight: 700; margin-top: 2px;">Rp <?= number_format($item['subtotal'], 0, ',', '.'); ?></span>
                                             </div>
                                             <!-- Tombol Eject / Remove Modul -->
                                             <button type="submit" name="action" value="remove" onclick="this.form.appendChild(Object.assign(document.createElement('input'),{type:'hidden',name:'id_produk',value:'<?= $item['id_produk']; ?>'}))" style="background: transparent; border: none; color: #ef4444; font-size: 0.7rem; cursor: pointer; font-family: 'Orbitron', sans-serif; font-weight: bold; padding: 4px;">[EJECT]</button>
@@ -208,44 +208,44 @@ include '../includes/sidebar.php';
             <div style="flex: 0.9; display: flex; flex-direction: column; gap: 15px; overflow: hidden;">
                 
                 <!-- BOX GUNA_JASA_TEKNISI -->
-                <div style="background: rgba(11, 15, 25, 0.4); border-radius: 16px; border: 1px solid rgba(255,255,255,0.04); padding: 15px; flex-shrink: 0; backdrop-filter: blur(10px);">
+                <div style="background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); padding: 15px; flex-shrink: 0; backdrop-filter: blur(10px);">
                     <div style="display: flex; gap: 12px; align-items: flex-start;">
-                        <input type="checkbox" name="pakai_teknisi" id="chkTeknisi" value="1" onchange="toggleTeknisiView(this.checked)" style="width: 15px; height: 15px; accent-color: #00f2fe; cursor: pointer; margin-top: 2px;">
+                        <input type="checkbox" name="pakai_teknisi" id="chkTeknisi" value="1" onchange="toggleTeknisiView(this.checked)" style="width: 15px; height: 15px; accent-color: var(--cyan-accent); cursor: pointer; margin-top: 2px;">
                         <div>
-                            <label for="chkTeknisi" style="color: #fff; font-family: 'Orbitron', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: block; letter-spacing: 0.5px;">JASA TEKNISI</label>
-                            <p style="color: #ffffff; font-size: 0.7rem; margin: 4px 0 0 0; font-family: 'Inter', sans-serif; line-height: 1.4;">
-                                Centang opsi ini jika Anda ingin sistem dirakit langsung secara profesional oleh Teknisi</span>.
+                            <label for="chkTeknisi" style="color: var(--text-main); font-family: 'Orbitron', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: block; letter-spacing: 0.5px;">GUNA JASA TEKNISI</label>
+                            <p style="color: var(--text-sub); font-size: 0.7rem; margin: 4px 0 0 0; font-family: 'Inter', sans-serif; line-height: 1.4;">
+                                Centang opsi ini jika Anda ingin sistem dirakit langsung secara profesional oleh <span style="color: #9d4edd; font-weight: bold;">Alex Rig Builder (Teknisi)</span>.
                             </p>
                         </div>
                     </div>
                     
                     <div id="teknisiInfoBox" style="display: none; margin-top: 10px; padding: 8px 12px; background: rgba(157, 78, 221, 0.05); border: 1px solid rgba(157, 78, 221, 0.2); border-radius: 8px; font-size: 0.68rem; color: #d8b4fe; font-family: 'Inter', sans-serif; line-height: 1.4;">
-                        <strong>SYSTEM NOTICE:</strong> Pembayaran ditangguhkan sementara hingga Teknisi selesai memverifikasi dan memasukkan biaya perakitan di sistem.
+                        <strong>SYSTEM_NOTICE:</strong> Pembayaran ditangguhkan sementara hingga Teknisi selesai memverifikasi dan memasukkan biaya perakitan di sistem.
                     </div>
                 </div>
 
                 <!-- BOX TRANSACTION_SUMMARY & TOMBOL UTAMA -->
-                <div style="background: rgba(11, 15, 25, 0.4); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; overflow: hidden; backdrop-filter: blur(10px);">
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; overflow: hidden; backdrop-filter: blur(10px);">
                     
                     <div>
-                        <h3 style="font-family: 'Orbitron', sans-serif; color: #fff; font-size: 0.9rem; margin-top: 0; margin-bottom: 15px; letter-spacing: 0.5px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px;">
-                            TRANSACTION SUMMARY
+                        <h3 style="font-family: 'Orbitron', sans-serif; color: var(--text-main); font-size: 0.9rem; margin-top: 0; margin-bottom: 15px; letter-spacing: 0.5px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                            RINGKASAN TRANSAKSI
                         </h3>
 
-                        <div style="background: #06080c; border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
-                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #ffffff; font-family: 'Inter', sans-serif;">
+                        <div style="background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-sub); font-family: 'Inter', sans-serif;">
                                 <span>Total Komponen</span>
-                                <span style="color: #fff; font-family: 'Orbitron', sans-serif; font-weight: bold;">Rp <?= number_format($total_estimasi, 0, ',', '.'); ?></span>
+                                <span style="color: var(--text-main); font-family: 'Orbitron', sans-serif; font-weight: bold;">Rp <?= number_format($total_estimasi, 0, ',', '.'); ?></span>
                             </div>
                             
-                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #ffffff; font-family: 'Inter', sans-serif;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-sub); font-family: 'Inter', sans-serif;">
                                 <span>Biaya Perakitan</span>
-                                <span id="txtBiayaTeknisi" style="color: #ffffff; font-family: 'Orbitron', sans-serif;">Rp 0</span>
+                                <span id="txtBiayaTeknisi" style="color: var(--text-muted); font-family: 'Orbitron', sans-serif;">Rp 0</span>
                             </div>
 
-                            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 8px; margin-top: 2px;">
-                                <span style="font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: #ffffff; font-weight: bold;">TOTAL BELANJA</span>
-                                <span id="finalTotalDisplay" style="font-family: 'Orbitron', sans-serif; font-size: 1.15rem; color: #00f2fe; font-weight: 900; text-shadow: 0 0 10px rgba(0,242,254,0.3);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--border-color); padding-top: 8px; margin-top: 2px;">
+                                <span style="font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: var(--text-muted); font-weight: bold;">TOTAL BELANJA</span>
+                                <span id="finalTotalDisplay" style="font-family: 'Orbitron', sans-serif; font-size: 1.15rem; color: var(--cyan-accent); font-weight: 900; text-shadow: 0 0 10px rgba(0,242,254,0.3);">
                                     Rp <?= number_format($total_estimasi, 0, ',', '.'); ?>
                                 </span>
                             </div>
@@ -253,8 +253,8 @@ include '../includes/sidebar.php';
                     </div>
 
                     <!-- Tombol checkout -->
-                    <button type="submit" name="action" value="checkout" <?= empty($products_in_cart) ? 'disabled' : ''; ?> style="width: 100%; background: linear-gradient(135deg, #0072ff, #00f2fe); border: none; color: #000; font-family: 'Orbitron', sans-serif; font-weight: 900; padding: 11px 0; border-radius: 8px; font-size: 0.85rem; cursor: pointer; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2); transition: all 0.2s; margin-top: 15px;" id="btn-checkout">
-                       CHECKOUT
+                    <button type="submit" name="action" value="checkout" <?= empty($products_in_cart) ? 'disabled' : ''; ?> style="width: 100%; background: linear-gradient(135deg, #0072ff, var(--cyan-accent)); border: none; color: #000; font-family: 'Orbitron', sans-serif; font-weight: 900; padding: 11px 0; border-radius: 8px; font-size: 0.85rem; cursor: pointer; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2); transition: all 0.2s; margin-top: 15px;" id="btn-checkout">
+                        EXECUTE_CHECKOUT_SYS
                     </button>
                 </div>
 
@@ -280,7 +280,7 @@ function toggleTeknisiView(isChecked) {
     } else {
         infoBox.style.display = 'none';
         txtBiaya.innerText = 'Rp 0';
-        txtBiaya.style.color = '#64748b';
+        txtBiaya.style.color = 'var(--text-muted)';
         txtBiaya.style.fontWeight = 'normal';
     }
 }
@@ -288,10 +288,10 @@ function toggleTeknisiView(isChecked) {
 
 <style>
     .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.01); }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.1); border-radius: 10px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(0, 242, 254, 0.3); }
-    .btn-back:hover { background: #00f2fe !important; color: #000 !important; box-shadow: 0 0 10px rgba(0,242,254,0.4); }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.2); border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--cyan-accent); }
+    .btn-back:hover { background: var(--cyan-accent) !important; color: #000 !important; box-shadow: 0 0 10px rgba(0,242,254,0.4); }
     #btn-checkout:hover:not([disabled]) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 242, 254, 0.4); }
-    #btn-checkout:disabled { background: #1e293b !important; color: #475569 !important; cursor: not-allowed !important; box-shadow: none !important; opacity: 0.5; }
+    #btn-checkout:disabled { background: var(--border-color) !important; color: var(--text-muted) !important; cursor: not-allowed !important; box-shadow: none !important; opacity: 0.5; }
 </style>
